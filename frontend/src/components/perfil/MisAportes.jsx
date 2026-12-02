@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Eye, FileText, LoaderCircle } from 'lucide-react'
+import { Eye, FileText } from 'lucide-react'
 import { materialesApi } from '../../api/services.js'
 import useConsulta from '../../hooks/useConsulta.js'
-import useAbrirArchivo from '../../hooks/useAbrirArchivo.js'
+import VisorDocumento from '../materia/VisorDocumento.jsx'
 import { formatBytes, formatFecha } from '../../utils/format.js'
 import { EstadoBadge, TipoBadge } from '../ui/Badges.jsx'
 import Alerta from '../ui/Alerta.jsx'
@@ -11,7 +12,7 @@ import Spinner from '../ui/Spinner.jsx'
 
 export default function MisAportes() {
   const { datos: aportes, cargando, error, recargar } = useConsulta(() => materialesApi.misAportes(), [], { inicial: [] })
-  const { abrir, abriendoId } = useAbrirArchivo()
+  const [enVisor, setEnVisor] = useState(null)
 
   const resumen = (aportes ?? []).reduce(
     (acumulado, a) => ({ ...acumulado, [a.estado]: (acumulado[a.estado] ?? 0) + 1 }),
@@ -70,7 +71,8 @@ export default function MisAportes() {
                     <Link to={`/asignaturas/${a.materiaId}`} className="font-medium text-brand-600 hover:underline">
                       {a.materiaCodigo} · {a.materiaNombre}
                     </Link>{' '}
-                    · {formatFecha(a.creadoEn)} · {formatBytes(a.tamanoBytes)}
+                    {a.docenteNombre && <>· Docente: {a.docenteNombre} </>}· {formatFecha(a.creadoEn)} ·{' '}
+                    {formatBytes(a.tamanoBytes)}
                   </p>
                   {a.estado === 'RECHAZADO' && a.motivoRechazo && (
                     <p className="mt-1 text-xs text-rose-700">
@@ -78,17 +80,8 @@ export default function MisAportes() {
                     </p>
                   )}
                 </div>
-                <button
-                  type="button"
-                  className="btn-secondary btn-sm shrink-0"
-                  onClick={() => abrir(a.id, { vista: true })}
-                  disabled={abriendoId === a.id}
-                >
-                  {abriendoId === a.id ? (
-                    <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
+                <button type="button" className="btn-secondary btn-sm shrink-0" onClick={() => setEnVisor(a)}>
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                   Ver archivo
                 </button>
               </li>
@@ -96,6 +89,7 @@ export default function MisAportes() {
           </ul>
         )}
       </div>
+      <VisorDocumento material={enVisor} onCerrar={() => setEnVisor(null)} />
     </section>
   )
 }

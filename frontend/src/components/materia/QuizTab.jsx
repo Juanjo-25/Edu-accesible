@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { BrainCircuit, CircleCheck, CircleX, Lightbulb, LoaderCircle, RotateCcw, Sparkles, Trophy } from 'lucide-react'
-import { quizApi } from '../../api/services.js'
+import { docentesApi, quizApi } from '../../api/services.js'
+import useConsulta from '../../hooks/useConsulta.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { CANTIDADES_QUIZ, DIFICULTADES } from '../../utils/constantes.js'
 import { mensajeError } from '../../utils/format.js'
@@ -9,15 +10,17 @@ import Alerta from '../ui/Alerta.jsx'
 
 const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F']
 
-function Configurador({ materia, onGenerar, generando }) {
+function Configurador({ materia, docentes, onGenerar, generando }) {
   const [cantidad, setCantidad] = useState(5)
   const [dificultad, setDificultad] = useState('MEDIA')
+  const [docenteId, setDocenteId] = useState('')
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onGenerar(cantidad, dificultad)
+        const elegido = docentes.find((d) => String(d.id) === docenteId)
+        onGenerar(cantidad, dificultad, elegido ?? null)
       }}
       className="card p-6"
     >
@@ -32,6 +35,28 @@ function Configurador({ materia, onGenerar, generando }) {
           </p>
         </div>
       </div>
+
+      {docentes.length > 0 && (
+        <div className="mt-6">
+          <label htmlFor="quiz-docente" className="label">
+            Basado en materiales de
+          </label>
+          <select
+            id="quiz-docente"
+            className="input sm:max-w-sm"
+            value={docenteId}
+            onChange={(e) => setDocenteId(e.target.value)}
+          >
+            <option value="">Todos los docentes</option>
+            {docentes.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.nombre} ({d.totalMateriales} {d.totalMateriales === 1 ? 'material' : 'materiales'})
+              </option>
+            ))}
+          </select>
+          <p className="ayuda">Elige un docente para practicar con el estilo de sus talleres y parciales.</p>
+        </div>
+      )}
 
       <fieldset className="mt-6">
         <legend className="label">Cantidad de preguntas</legend>
@@ -169,6 +194,11 @@ export default function QuizTab({ materia }) {
   const [calificado, setCalificado] = useState(false)
   const [generando, setGenerando] = useState(false)
   const [error, setError] = useState('')
+  const [docenteDelQuiz, setDocenteDelQuiz] = useState(null)
+  const { datos: docentesMateria } = useConsulta(() => docentesApi.deMateria(materia.id), [materia.id], {
+    habilitada: autenticado,
+    inicial: { docentes: [], materialesSinDocente: 0 },
+  })
 
   if (!autenticado) {
     return (
@@ -183,11 +213,12 @@ export default function QuizTab({ materia }) {
     )
   }
 
-  const generar = async (cantidad, dificultad) => {
+  const generar = async (cantidad, dificultad, docente) => {
     setGenerando(true)
     setError('')
     try {
-      const nuevo = await quizApi.generar(materia.id, cantidad, dificultad)
+      const nuevo = await quizApi.generar(materia.id, cantidad, dificultad, docente?.id)
+      setDocenteDelQuiz(docente)
       setQuiz(nuevo)
       setRespuestas({})
       setCalificado(false)
@@ -208,7 +239,12 @@ export default function QuizTab({ materia }) {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
         {error && <Alerta tipo="error">{error}</Alerta>}
-        <Configurador materia={materia} onGenerar={generar} generando={generando} />
+        <Configurador
+          materia={materia}
+          docentes={docentesMateria?.docentes ?? []}
+          onGenerar={generar}
+          generando={generando}
+        />
       </div>
     )
   }
@@ -230,6 +266,7 @@ export default function QuizTab({ materia }) {
             {quiz.proveedor === 'demo'
               ? 'Generado en modo demo (sin modelo de lenguaje).'
               : `Generado con ${quiz.proveedor} a partir de ${quiz.materialesFuente.length} material(es) aprobado(s).`}
+            {docenteDelQuiz ? ` Docente: ${docenteDelQuiz.nombre}.` : ' Todos los docentes.'}
           </p>
         </div>
         <button type="button" className="btn-secondary" onClick={() => setQuiz(null)}>

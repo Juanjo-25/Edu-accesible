@@ -7,7 +7,6 @@ import {
   BrainCircuit,
   Building2,
   FileUp,
-  Library,
   Search,
   ShieldCheck,
   Users,
@@ -117,8 +116,7 @@ export default function HomePage() {
 
       {/* Métricas en tiempo real */}
       <section className="contenedor -mt-8 relative" aria-label="Métricas de la plataforma">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Metrica icono={Library} valor={estadisticas?.totalMateriales} etiqueta="Materiales aprobados" cargando={cargandoEstadisticas} />
+        <div className="grid gap-4 sm:grid-cols-3">
           <Metrica icono={BookOpen} valor={estadisticas?.totalMaterias} etiqueta="Materias" cargando={cargandoEstadisticas} />
           <Metrica icono={Users} valor={estadisticas?.totalAsesores} etiqueta="Asesores verificados" cargando={cargandoEstadisticas} />
           <Metrica icono={Building2} valor={estadisticas?.totalUniversidades} etiqueta="Universidades" cargando={cargandoEstadisticas} />

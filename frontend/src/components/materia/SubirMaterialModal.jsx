@@ -6,14 +6,24 @@ import { materialesApi } from '../../api/services.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import { TAMANO_MAXIMO_BYTES, TIPOS_MATERIAL } from '../../utils/constantes.js'
 import { erroresDeCampos, formatBytes, mensajeError } from '../../utils/format.js'
+import CampoDocente from './CampoDocente.jsx'
 
-const FORMULARIO_INICIAL = { titulo: '', descripcion: '', tipo: 'TALLERES', archivo: null }
+const FORMULARIO_INICIAL = {
+  titulo: '',
+  descripcion: '',
+  tipo: 'TALLERES',
+  archivo: null,
+  docente: { id: null, nombre: '' },
+}
 const TIPOS_IMAGEN = ['image/png', 'image/jpeg', 'image/webp']
 
 function validar(form) {
   const errores = {}
   if (!form.titulo.trim()) errores.titulo = 'Escribe un título descriptivo.'
   else if (form.titulo.trim().length > 200) errores.titulo = 'Máximo 200 caracteres.'
+  if (!form.docente.id && form.docente.nombre.trim().length < 3) {
+    errores.docente = 'Indica el docente que dictó este material (elígelo de la lista o escribe su nombre).'
+  }
   if (form.descripcion.length > 2000) errores.descripcion = 'Máximo 2000 caracteres.'
   if (!form.archivo) {
     errores.archivo = 'Selecciona un archivo.'
@@ -60,7 +70,14 @@ export default function SubirMaterialModal({ abierto, materia, onCerrar }) {
     try {
       await materialesApi.subir(
         materia.id,
-        { archivo: form.archivo, titulo: form.titulo.trim(), descripcion: form.descripcion.trim(), tipo: form.tipo },
+        {
+          archivo: form.archivo,
+          titulo: form.titulo.trim(),
+          descripcion: form.descripcion.trim(),
+          tipo: form.tipo,
+          docenteId: form.docente.id,
+          docenteNombre: form.docente.id ? null : form.docente.nombre.trim(),
+        },
         setProgreso,
       )
       toast.exito('¡Gracias por tu aporte! Quedó PENDIENTE y lo verás publicado cuando un moderador lo apruebe.')
@@ -117,6 +134,13 @@ export default function SubirMaterialModal({ abierto, materia, onCerrar }) {
             ))}
           </select>
         </div>
+
+        <CampoDocente
+          universidadId={materia.universidad.id}
+          valor={form.docente}
+          onCambiar={(docente) => setForm((actual) => ({ ...actual, docente }))}
+          error={errores.docente}
+        />
 
         <div>
           <label htmlFor="material-descripcion" className="label">

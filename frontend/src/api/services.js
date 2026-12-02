@@ -28,14 +28,22 @@ export const catalogoApi = {
 }
 
 export const materialesApi = {
-  aprobados: (materiaId, tipo) =>
-    api.get(`/materias/${materiaId}/materiales`, { params: limpiar({ tipo }) }).then(datos),
-  subir: (materiaId, { archivo, titulo, descripcion, tipo }, onProgreso) => {
+  /** Filtros opcionales: tipo, docenteId y sinDocente (materiales antiguos sin docente). */
+  aprobados: (materiaId, { tipo, docenteId, sinDocente } = {}) =>
+    api
+      .get(`/materias/${materiaId}/materiales`, {
+        params: limpiar({ tipo, docenteId, sinDocente: sinDocente || undefined }),
+      })
+      .then(datos),
+  /** El docente es obligatorio: docenteId (existente) o docenteNombre (nuevo). */
+  subir: (materiaId, { archivo, titulo, descripcion, tipo, docenteId, docenteNombre }, onProgreso) => {
     const formulario = new FormData()
     formulario.append('archivo', archivo)
     formulario.append('titulo', titulo)
     formulario.append('tipo', tipo)
     if (descripcion) formulario.append('descripcion', descripcion)
+    if (docenteId) formulario.append('docenteId', docenteId)
+    else if (docenteNombre) formulario.append('docenteNombre', docenteNombre)
     return api
       .post(`/materias/${materiaId}/materiales`, formulario, {
         onUploadProgress: (evento) => {
@@ -58,8 +66,19 @@ export const moderacionApi = {
 }
 
 export const quizApi = {
-  generar: (materiaId, cantidadPreguntas, dificultad) =>
-    api.post(`/materias/${materiaId}/quiz`, { cantidadPreguntas, dificultad }).then(datos),
+  /** docenteId opcional: usa solo los materiales de ese docente. */
+  generar: (materiaId, cantidadPreguntas, dificultad, docenteId) =>
+    api
+      .post(`/materias/${materiaId}/quiz`, { cantidadPreguntas, dificultad, docenteId: docenteId || null })
+      .then(datos),
+}
+
+export const docentesApi = {
+  /** Autocompletado de docentes de una universidad. */
+  buscar: (universidadId, q) =>
+    api.get(`/catalogo/universidades/${universidadId}/docentes`, { params: limpiar({ q }) }).then(datos),
+  /** { docentes: [{ id, nombre, totalMateriales }], materialesSinDocente } de una materia. */
+  deMateria: (materiaId) => api.get(`/materias/${materiaId}/docentes`).then(datos),
 }
 
 export const asesoresApi = {

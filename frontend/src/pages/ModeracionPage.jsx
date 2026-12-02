@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Check, CircleCheck, CircleX, Clock, Eye, FileText, LoaderCircle, ShieldCheck, X } from 'lucide-react'
+import { Check, CircleCheck, CircleX, Clock, Eye, FileText, ShieldCheck, X } from 'lucide-react'
 import { moderacionApi } from '../api/services.js'
 import useConsulta from '../hooks/useConsulta.js'
-import useAbrirArchivo from '../hooks/useAbrirArchivo.js'
+import VisorDocumento from '../components/materia/VisorDocumento.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { formatBytes, formatFecha, mensajeError } from '../utils/format.js'
 import Tabs, { PanelTab } from '../components/ui/Tabs.jsx'
@@ -22,7 +22,7 @@ export default function ModeracionPage() {
   const { datos: materiales, cargando, error, recargar, setDatos } = useConsulta(() => moderacionApi.listar(estado), [estado], {
     inicial: [],
   })
-  const { abrir, abriendoId } = useAbrirArchivo()
+  const [enVisor, setEnVisor] = useState(null)
   const [procesandoId, setProcesandoId] = useState(null)
   const [aRechazar, setARechazar] = useState(null)
 
@@ -128,6 +128,10 @@ export default function ModeracionPage() {
                           <dd className="inline">{m.autorNombre}</dd>
                         </div>
                         <div>
+                          <dt className="inline font-medium text-slate-500">Docente: </dt>
+                          <dd className="inline">{m.docenteNombre ?? 'Sin docente asignado'}</dd>
+                        </div>
+                        <div>
                           <dt className="inline font-medium text-slate-500">Archivo: </dt>
                           <dd className="inline">
                             {m.nombreArchivo} ({formatBytes(m.tamanoBytes)})
@@ -151,17 +155,8 @@ export default function ModeracionPage() {
                     </div>
 
                     <div className="flex shrink-0 flex-wrap gap-2 lg:flex-col">
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        onClick={() => abrir(m.id, { vista: true })}
-                        disabled={abriendoId === m.id}
-                      >
-                        {abriendoId === m.id ? (
-                          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Eye className="h-4 w-4" aria-hidden="true" />
-                        )}
+                      <button type="button" className="btn-secondary" onClick={() => setEnVisor(m)}>
+                        <Eye className="h-4 w-4" aria-hidden="true" />
                         Vista previa
                       </button>
                       {m.estado === 'PENDIENTE' && (
@@ -203,6 +198,7 @@ export default function ModeracionPage() {
         onCerrar={() => setARechazar(null)}
         onConfirmar={rechazar}
       />
+      <VisorDocumento material={enVisor} onCerrar={() => setEnVisor(null)} />
     </section>
   )
 }
