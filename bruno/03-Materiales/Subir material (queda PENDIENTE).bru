@@ -19,25 +19,32 @@ body:multipart-form {
   titulo: Taller subido desde Bruno
   descripcion: Límites y derivadas - aporte de prueba
   tipo: TALLERES
+  docenteNombre: docente de prueba   BRUNO
 }
 
 script:post-response {
   if (res.getStatus() === 201) {
     bru.setVar("materialId", res.getBody().id);
+    bru.setVar("docenteId", res.getBody().docenteId);
   }
 }
 
 tests {
-  test("201: el aporte entra PENDIENTE y con texto extraído (PDFBox)", function () {
+  test("201: el aporte entra PENDIENTE, con texto extraído y con su docente", function () {
     expect(res.getStatus()).to.equal(201);
     expect(res.getBody().estado).to.equal("PENDIENTE");
     expect(res.getBody().tieneTexto).to.equal(true);
     expect(res.getBody().contentType).to.equal("application/pdf");
+    // El nombre se limpia y se presenta con mayúsculas iniciales
+    expect(res.getBody().docenteNombre).to.equal("Docente de Prueba Bruno");
+    expect(res.getBody().docenteId).to.be.a("number");
   });
 }
 
 docs {
-  multipart/form-data con los campos `archivo`, `titulo`, `tipo` y `descripcion` (opcional).
+  multipart/form-data con los campos `archivo`, `titulo`, `tipo`, `descripcion` (opcional) y el docente
+  (obligatorio): `docenteId` si ya existe, o `docenteNombre` para buscarlo por nombre o crearlo.
+  Los nombres se comparan sin tildes, mayúsculas ni espacios dobles, así no se duplican docentes.
   El backend valida la firma real del PDF, extrae su texto y lo sube a Supabase Storage.
-  Guarda `materialId` para la carpeta de moderación.
+  Guarda `materialId` y `docenteId` para las siguientes carpetas.
 }

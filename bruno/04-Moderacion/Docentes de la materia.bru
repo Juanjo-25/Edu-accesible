@@ -1,0 +1,26 @@
+meta {
+  name: Docentes de la materia
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/docentes
+  body: none
+  auth: none
+}
+
+tests {
+  test("200: el docente del material aprobado aparece con su conteo", function () {
+    expect(res.getStatus()).to.equal(200);
+    const docente = res.getBody().docentes.find((d) => d.id === bru.getVar("docenteId"));
+    expect(docente.nombre).to.equal("Docente de Prueba Bruno");
+    expect(docente.totalMateriales).to.be.at.least(1);
+    expect(res.getBody().materialesSinDocente).to.be.a("number");
+  });
+}
+
+docs {
+  Público. Alimenta los filtros "Docente" de la pestaña Materiales y el selector del Quiz IA.
+  Solo cuenta materiales APROBADOS; `materialesSinDocente` son los anteriores a esta función (p. ej. el de ejemplo).
+}

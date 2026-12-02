@@ -214,7 +214,7 @@ Abre **http://localhost:5173** e inicia sesión con cualquiera de los usuarios s
 **Recorrido sugerido para comprobar todo (5 min):**
 
 1. `estudiante@` → Asignaturas → carrera *Ingeniería Informática* → busca "calculo" → *Cálculo Diferencial* → pestaña **Generador de Quiz IA** → genera y califica.
-2. En la misma materia → **Subir aporte** (un PDF) → queda *Pendiente* (lo ves en **Mi perfil**).
+2. En la misma materia → **Subir aporte** (un PDF, indicando el **docente**: elígelo de la lista o escríbelo) → queda *Pendiente* (lo ves en **Mi perfil**).
 3. En **Mi perfil** → postúlate como asesor.
 4. Sal y entra como `moderador@` → **Moderación** → aprueba el aporte.
 5. Entra como `admin@` → **Admin** → aprueba la postulación; prueba *Hacer Sub-Admin* y crea una materia.
@@ -254,9 +254,9 @@ cd backend && DB_URL=jdbc:postgresql://localhost:5432/banco_estudio DB_USERNAME=
 |---------|------------|
 | 01-Autenticacion | Login de los 4 roles, registro, `/me`, errores 400/401 |
 | 02-Catalogo | Métricas, Politécnico → carreras de ingeniería → materias (búsqueda sin tildes), detalle |
-| 03-Materiales | Listado público, subida multipart de PDF, mis aportes, URL firmada, 403 |
-| 04-Moderacion | Bandeja, vista previa, aprobar, rechazar con motivo, jerarquía de roles |
-| 05-Quiz-IA | Generación de quiz, validaciones |
+| 03-Materiales | Listado público, subida multipart de PDF con docente (obligatorio), mis aportes, URL firmada, 403 |
+| 04-Moderacion | Bandeja, vista previa, aprobar, rechazar con motivo, jerarquía de roles, docentes de la materia y autocompletado |
+| 05-Quiz-IA | Generación de quiz (todos los docentes o uno), validaciones |
 | 06-Asesores | Tarjetas por materia, postulación, perfil de tutoría |
 | 07-Admin | Aprobar asesor, promover/revocar Sub-Admin, permisos y validaciones del catálogo (sin crear datos de prueba) |
 
@@ -271,7 +271,7 @@ scripts. Cada ejecución registra un estudiante con correo aleatorio, así que l
 cd bruno && npx @usebruno/cli run -r --env Local
 ```
 
-Resultado esperado: `Requests 53 (53 Passed)`.
+Resultado esperado: `Requests 58 (58 Passed)`.
 
 ---
 
@@ -355,7 +355,7 @@ Para probar producción con Bruno, cambia `baseUrl` en `bruno/environments/Produ
 | `SUPABASE_BUCKET` | | `materiales` | Nombre del bucket |
 | `AI_PROVIDER` | | `demo` (defecto), `gemini` u `openai` | Proveedor del Agente de IA |
 | `GEMINI_API_KEY` | ✅* | — | *Si `AI_PROVIDER=gemini` |
-| `GEMINI_MODEL` | | `gemini-2.5-flash` | Modelo de Gemini |
+| `GEMINI_MODEL` | | `gemini-3.5-flash-lite` | Modelo de Gemini (`gemini-2.5-flash` ya no está disponible para cuentas nuevas) |
 | `OPENAI_API_KEY` | ✅* | — | *Si `AI_PROVIDER=openai` |
 | `OPENAI_MODEL` | | `gpt-4o-mini` | Modelo de OpenAI |
 | `PUBLIC_BASE_URL` | | `http://localhost:8080` | Solo para enlaces del almacenamiento `local` |
@@ -425,11 +425,13 @@ Base: `{API}/api`. 🔓 público · 🔑 cualquier usuario autenticado · 🎓 A
 | GET | `/catalogo/universidades/{id}/facultades` | 🔓 | Facultades de una universidad |
 | GET | `/catalogo/materias?universidadId&facultadId&q` | 🔓 | Búsqueda en cascada (sin tildes) |
 | GET | `/catalogo/materias/{id}` | 🔓 | Detalle de materia con contadores |
-| GET | `/materias/{id}/materiales?tipo` | 🔓 | Materiales APROBADOS |
-| POST | `/materias/{id}/materiales` | 🔑 | Subir aporte (multipart: `archivo`, `titulo`, `tipo`, `descripcion`) |
+| GET | `/materias/{id}/materiales?tipo&docenteId&sinDocente` | 🔓 | Materiales APROBADOS (filtrables por tipo y docente) |
+| GET | `/materias/{id}/docentes` | 🔓 | Docentes con materiales publicados en la materia y su conteo |
+| GET | `/catalogo/universidades/{id}/docentes?q` | 🔓 | Autocompletado de docentes de la universidad |
+| POST | `/materias/{id}/materiales` | 🔑 | Subir aporte (multipart: `archivo`, `titulo`, `tipo`, `descripcion` y el docente: `docenteId` o `docenteNombre`) |
 | GET | `/materiales/mis-aportes` | 🔑 | Aportes propios con su estado |
 | GET | `/materiales/{id}/descarga?vista` | 🔑 | URL firmada temporal (Supabase Storage) |
-| POST | `/materias/{id}/quiz` | 🔑 | Quiz con IA `{ cantidadPreguntas: 3-15, dificultad }` |
+| POST | `/materias/{id}/quiz` | 🔑 | Quiz con IA `{ cantidadPreguntas: 3-15, dificultad, docenteId? }` |
 | GET | `/materias/{id}/asesores` | 🔓 | Asesores verificados de la materia |
 | POST | `/asesores/solicitudes` | 🔑 | Postularse como asesor (solo ESTUDIANTE) |
 | GET | `/asesores/solicitudes/mia` | 🔑 | Última postulación (204 si no hay) |

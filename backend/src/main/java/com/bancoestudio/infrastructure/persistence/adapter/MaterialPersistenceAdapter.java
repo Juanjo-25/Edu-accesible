@@ -3,7 +3,7 @@ package com.bancoestudio.infrastructure.persistence.adapter;
 import com.bancoestudio.domain.model.EstadoMaterial;
 import com.bancoestudio.domain.model.Material;
 import com.bancoestudio.domain.model.TextoMaterial;
-import com.bancoestudio.domain.model.TipoMaterial;
+import com.bancoestudio.domain.model.FiltroMateriales;
 import com.bancoestudio.domain.port.out.MaterialRepositoryPort;
 import com.bancoestudio.infrastructure.persistence.entity.MaterialEntity;
 import com.bancoestudio.infrastructure.persistence.entity.MaterialTextoEntity;
@@ -55,11 +55,11 @@ public class MaterialPersistenceAdapter implements MaterialRepositoryPort {
     }
 
     @Override
-    public List<Material> listarPorMateriaYEstado(Long materiaId, EstadoMaterial estado, TipoMaterial tipo) {
-        List<MaterialEntity> entidades = tipo == null
-                ? materialRepository.findByMateriaIdAndEstadoOrderByCreatedAtDesc(materiaId, estado)
-                : materialRepository.findByMateriaIdAndEstadoAndTipoOrderByCreatedAtDesc(materiaId, estado, tipo);
-        return entidades.stream().map(MaterialPersistenceAdapter::toDomain).toList();
+    public List<Material> listarPorMateriaYEstado(Long materiaId, EstadoMaterial estado, FiltroMateriales filtro) {
+        return materialRepository.buscarPorMateria(materiaId, estado, filtro.tipo(), filtro.docenteId(),
+                        filtro.sinDocente()).stream()
+                .map(MaterialPersistenceAdapter::toDomain)
+                .toList();
     }
 
     @Override
@@ -77,8 +77,9 @@ public class MaterialPersistenceAdapter implements MaterialRepositoryPort {
     }
 
     @Override
-    public List<TextoMaterial> obtenerTextosAprobados(Long materiaId, int maximoMateriales) {
-        return materialRepository.buscarTextos(materiaId, EstadoMaterial.APROBADO, PageRequest.of(0, maximoMateriales))
+    public List<TextoMaterial> obtenerTextosAprobados(Long materiaId, Long docenteId, int maximoMateriales) {
+        return materialRepository.buscarTextos(materiaId, EstadoMaterial.APROBADO, docenteId,
+                        PageRequest.of(0, maximoMateriales))
                 .stream()
                 .map(r -> new TextoMaterial(r.materialId(), r.titulo(), r.contenido()))
                 .toList();
@@ -94,11 +95,16 @@ public class MaterialPersistenceAdapter implements MaterialRepositoryPort {
         return materialRepository.countByMateriaIdAndEstado(materiaId, estado);
     }
 
+    @Override
+    public long contarAprobadosSinDocente(Long materiaId) {
+        return materialRepository.countByMateriaIdAndEstadoAndDocenteIdIsNull(materiaId, EstadoMaterial.APROBADO);
+    }
+
     static Material toDomain(MaterialEntity e) {
-        return new Material(e.getId(), e.getMateriaId(), e.getAutorId(), e.getTitulo(), e.getDescripcion(),
-                e.getTipo(), e.getEstado(), e.getStoragePath(), e.getNombreArchivo(), e.getContentType(),
-                e.getTamanoBytes(), e.isTieneTexto(), e.getMotivoRechazo(), e.getModeradorId(), e.getModeradoAt(),
-                e.getCreatedAt());
+        return new Material(e.getId(), e.getMateriaId(), e.getAutorId(), e.getDocenteId(), e.getTitulo(),
+                e.getDescripcion(), e.getTipo(), e.getEstado(), e.getStoragePath(), e.getNombreArchivo(),
+                e.getContentType(), e.getTamanoBytes(), e.isTieneTexto(), e.getMotivoRechazo(), e.getModeradorId(),
+                e.getModeradoAt(), e.getCreatedAt());
     }
 
     static MaterialEntity toEntity(Material m) {
@@ -106,6 +112,7 @@ public class MaterialPersistenceAdapter implements MaterialRepositoryPort {
         e.setId(m.getId());
         e.setMateriaId(m.getMateriaId());
         e.setAutorId(m.getAutorId());
+        e.setDocenteId(m.getDocenteId());
         e.setTitulo(m.getTitulo());
         e.setDescripcion(m.getDescripcion());
         e.setTipo(m.getTipo());

@@ -23,6 +23,7 @@ public class QuizController {
     @PostMapping("/api/materias/{materiaId}/quiz")
     public QuizResponse generar(@PathVariable Long materiaId, @Valid @RequestBody GenerarQuizRequest request) {
         return QuizResponse.from(quiz.generarQuiz(
-                new GenerarQuizCommand(materiaId, request.cantidadPreguntas(), request.dificultad())));
+                new GenerarQuizCommand(materiaId, request.cantidadPreguntas(), request.dificultad(),
+                        request.docenteId())));
     }
 }

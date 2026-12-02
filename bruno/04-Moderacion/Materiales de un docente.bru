@@ -1,0 +1,27 @@
+meta {
+  name: Materiales de un docente
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/materiales?docenteId={{docenteId}}
+  body: none
+  auth: none
+}
+
+params:query {
+  docenteId: {{docenteId}}
+}
+
+tests {
+  test("200: solo materiales de ese docente", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().map((m) => m.id)).to.include(bru.getVar("materialId"));
+    res.getBody().forEach((m) => expect(m.docenteId).to.equal(bru.getVar("docenteId")));
+  });
+}
+
+docs {
+  Filtros opcionales del listado: `tipo`, `docenteId` y `sinDocente=true` (solo materiales sin docente asignado).
+}

@@ -5,6 +5,7 @@ import com.bancoestudio.domain.model.EstadoMaterial;
 import com.bancoestudio.domain.model.Material;
 import com.bancoestudio.domain.model.MaterialDetalle;
 import com.bancoestudio.domain.port.in.ModeracionUseCase;
+import com.bancoestudio.domain.port.out.DocenteRepositoryPort;
 import com.bancoestudio.domain.port.out.MateriaRepositoryPort;
 import com.bancoestudio.domain.port.out.MaterialRepositoryPort;
 import com.bancoestudio.domain.port.out.UsuarioRepositoryPort;
@@ -20,9 +21,9 @@ public class ModeracionService implements ModeracionUseCase {
     private final EnriquecedorMateriales enriquecedor;
 
     public ModeracionService(MaterialRepositoryPort materiales, UsuarioRepositoryPort usuarios,
-                             MateriaRepositoryPort materias) {
+                             MateriaRepositoryPort materias, DocenteRepositoryPort docentes) {
         this.materiales = materiales;
-        this.enriquecedor = new EnriquecedorMateriales(usuarios, materias);
+        this.enriquecedor = new EnriquecedorMateriales(usuarios, materias, docentes);
     }
 
     @Override

@@ -21,7 +21,8 @@ public final class QuizDto {
             @Min(value = Quiz.MIN_PREGUNTAS, message = "Mínimo " + Quiz.MIN_PREGUNTAS + " preguntas")
             @Max(value = Quiz.MAX_PREGUNTAS, message = "Máximo " + Quiz.MAX_PREGUNTAS + " preguntas")
             Integer cantidadPreguntas,
-            Dificultad dificultad
+            Dificultad dificultad,
+            Long docenteId
     ) {
     }
 

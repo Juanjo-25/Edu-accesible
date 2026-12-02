@@ -18,6 +18,7 @@ body:multipart-form {
   archivo: @file(archivos/taller-ejemplo.pdf)
   titulo: Examen duplicado (prueba de rechazo)
   tipo: EXAMENES
+  docenteId: {{docenteId}}
 }
 
 script:post-response {
@@ -27,8 +28,13 @@ script:post-response {
 }
 
 tests {
-  test("201 PENDIENTE", function () {
+  test("201 PENDIENTE con el docente elegido por id (no crea otro)", function () {
     expect(res.getStatus()).to.equal(201);
     expect(res.getBody().estado).to.equal("PENDIENTE");
+    expect(res.getBody().docenteId).to.equal(bru.getVar("docenteId"));
   });
+}
+
+docs {
+  Usa `docenteId` (el docente creado en la petición anterior), como cuando el estudiante lo elige del autocompletado.
 }

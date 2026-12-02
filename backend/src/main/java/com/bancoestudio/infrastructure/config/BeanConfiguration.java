@@ -4,11 +4,13 @@ import com.bancoestudio.application.service.AdministracionService;
 import com.bancoestudio.application.service.AsesorService;
 import com.bancoestudio.application.service.AutenticacionService;
 import com.bancoestudio.application.service.CatalogoService;
+import com.bancoestudio.application.service.DocenteService;
 import com.bancoestudio.application.service.EstadisticasService;
 import com.bancoestudio.application.service.MaterialService;
 import com.bancoestudio.application.service.ModeracionService;
 import com.bancoestudio.application.service.QuizService;
 import com.bancoestudio.domain.port.out.AlmacenamientoArchivosPort;
+import com.bancoestudio.domain.port.out.DocenteRepositoryPort;
 import com.bancoestudio.domain.port.out.ExtractorTextoPort;
 import com.bancoestudio.domain.port.out.FacultadRepositoryPort;
 import com.bancoestudio.domain.port.out.GeneradorQuizPort;
@@ -49,20 +51,31 @@ public class BeanConfiguration {
 
     @Bean
     public MaterialService materialService(MateriaRepositoryPort materias,
+                                           FacultadRepositoryPort facultades,
                                            MaterialRepositoryPort materiales,
                                            UsuarioRepositoryPort usuarios,
+                                           DocenteRepositoryPort docentes,
                                            AlmacenamientoArchivosPort almacenamiento,
                                            ExtractorTextoPort extractorTexto,
                                            MaterialesProperties propiedades) {
-        return new MaterialService(materias, materiales, usuarios, almacenamiento, extractorTexto,
-                propiedades.maxFileSizeBytes(), propiedades.maxTextoCaracteres());
+        return new MaterialService(materias, facultades, materiales, usuarios, docentes, almacenamiento,
+                extractorTexto, propiedades.maxFileSizeBytes(), propiedades.maxTextoCaracteres());
     }
 
     @Bean
     public ModeracionService moderacionService(MaterialRepositoryPort materiales,
                                                UsuarioRepositoryPort usuarios,
-                                               MateriaRepositoryPort materias) {
-        return new ModeracionService(materiales, usuarios, materias);
+                                               MateriaRepositoryPort materias,
+                                               DocenteRepositoryPort docentes) {
+        return new ModeracionService(materiales, usuarios, materias, docentes);
+    }
+
+    @Bean
+    public DocenteService docenteService(DocenteRepositoryPort docentes,
+                                         UniversidadRepositoryPort universidades,
+                                         MateriaRepositoryPort materias,
+                                         MaterialRepositoryPort materiales) {
+        return new DocenteService(docentes, universidades, materias, materiales);
     }
 
     @Bean

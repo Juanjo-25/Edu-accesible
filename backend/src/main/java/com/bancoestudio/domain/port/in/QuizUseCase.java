@@ -7,6 +7,7 @@ public interface QuizUseCase {
 
     Quiz generarQuiz(GenerarQuizCommand command);
 
-    record GenerarQuizCommand(Long materiaId, int cantidadPreguntas, Dificultad dificultad) {
+    /** docenteId null = usa los materiales de todos los docentes de la materia. */
+    record GenerarQuizCommand(Long materiaId, int cantidadPreguntas, Dificultad dificultad, Long docenteId) {
     }
 }

@@ -1,0 +1,28 @@
+meta {
+  name: Subir sin docente (400)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/materiales
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+body:multipart-form {
+  archivo: @file(archivos/taller-ejemplo.pdf)
+  titulo: Aporte sin docente
+  tipo: TALLERES
+}
+
+tests {
+  test("400: el docente es obligatorio", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().mensaje).to.equal("Indica el docente que dictó este material");
+  });
+}

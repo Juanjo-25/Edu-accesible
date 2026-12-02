@@ -1,0 +1,26 @@
+meta {
+  name: Buscar docentes (autocompletado)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/catalogo/universidades/{{universidadId}}/docentes?q=prueba bruno
+  body: none
+  auth: none
+}
+
+params:query {
+  q: prueba bruno
+}
+
+tests {
+  test("200: encuentra al docente sin importar mayúsculas", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().map((d) => d.id)).to.include(bru.getVar("docenteId"));
+  });
+}
+
+docs {
+  Público. Autocompletado del campo "Docente" al subir un aporte (máximo 20 resultados por universidad).
+}

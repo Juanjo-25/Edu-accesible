@@ -29,6 +29,8 @@ public final class MaterialDto {
             boolean tieneTexto,
             Long autorId,
             String autorNombre,
+            Long docenteId,
+            String docenteNombre,
             String motivoRechazo,
             Instant creadoEn,
             Instant moderadoEn
@@ -38,7 +40,7 @@ public final class MaterialDto {
             return new MaterialResponse(m.getId(), m.getMateriaId(), d.materiaNombre(), d.materiaCodigo(),
                     m.getTitulo(), m.getDescripcion(), m.getTipo(), m.getEstado(), m.getNombreArchivo(),
                     m.getContentType(), m.getTamanoBytes(), m.isTieneTexto(), m.getAutorId(), d.autorNombre(),
-                    m.getMotivoRechazo(), m.getCreadoEn(), m.getModeradoEn());
+                    m.getDocenteId(), d.docenteNombre(), m.getMotivoRechazo(), m.getCreadoEn(), m.getModeradoEn());
         }
     }
 

@@ -1,0 +1,39 @@
+meta {
+  name: Generar quiz de un docente
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/quiz
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenEstudiante}}
+}
+
+body:json {
+  {
+    "cantidadPreguntas": 3,
+    "dificultad": "FACIL",
+    "docenteId": {{docenteId}}
+  }
+}
+
+settings {
+  timeout: 120000
+}
+
+tests {
+  test("200: usa solo los materiales aprobados de ese docente", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().preguntas).to.be.an("array").that.is.not.empty;
+    expect(res.getBody().materialesFuente).to.include(bru.getVar("materialId"));
+  });
+}
+
+docs {
+  `docenteId` es opcional: sin él, el quiz usa los materiales de todos los docentes de la materia.
+}

@@ -27,6 +27,9 @@ public class MaterialEntity {
     @Column(name = "autor_id", nullable = false)
     private Long autorId;
 
+    @Column(name = "docente_id")
+    private Long docenteId;
+
     @Column(nullable = false, length = 200)
     private String titulo;
 
@@ -90,6 +93,14 @@ public class MaterialEntity {
 
     public void setAutorId(Long autorId) {
         this.autorId = autorId;
+    }
+
+    public Long getDocenteId() {
+        return docenteId;
+    }
+
+    public void setDocenteId(Long docenteId) {
+        this.docenteId = docenteId;
     }
 
     public String getTitulo() {

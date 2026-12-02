@@ -2,6 +2,7 @@ package com.bancoestudio.infrastructure.web.controller;
 
 import com.bancoestudio.domain.exception.ReglaNegocioException;
 import com.bancoestudio.domain.model.ArchivoEntrante;
+import com.bancoestudio.domain.model.FiltroMateriales;
 import com.bancoestudio.domain.model.TipoMaterial;
 import com.bancoestudio.domain.port.in.MaterialUseCase;
 import com.bancoestudio.domain.port.in.MaterialUseCase.SubirMaterialCommand;
@@ -32,14 +33,24 @@ public class MaterialController {
         this.materiales = materiales;
     }
 
-    /** Público: materiales APROBADOS de una materia, filtrables por tipo. */
+    /**
+     * Público: materiales APROBADOS de una materia, filtrables por tipo y por docente.
+     * sinDocente=true devuelve solo los materiales antiguos que no tienen docente asignado.
+     */
     @GetMapping("/api/materias/{materiaId}/materiales")
     public List<MaterialResponse> aprobados(@PathVariable Long materiaId,
-                                            @RequestParam(required = false) TipoMaterial tipo) {
-        return materiales.listarAprobados(materiaId, tipo).stream().map(MaterialResponse::from).toList();
+                                            @RequestParam(required = false) TipoMaterial tipo,
+                                            @RequestParam(required = false) Long docenteId,
+                                            @RequestParam(defaultValue = "false") boolean sinDocente) {
+        return materiales.listarAprobados(materiaId, new FiltroMateriales(tipo, docenteId, sinDocente)).stream()
+                .map(MaterialResponse::from)
+                .toList();
     }
 
-    /** Cualquier usuario autenticado sube un aporte; queda PENDIENTE de moderación. */
+    /**
+     * Cualquier usuario autenticado sube un aporte; queda PENDIENTE de moderación.
+     * El docente es obligatorio: docenteId (uno existente) o docenteNombre (se crea si no existe).
+     */
     @PostMapping(value = "/api/materias/{materiaId}/materiales", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public MaterialResponse subir(@PathVariable Long materiaId,
@@ -47,6 +58,8 @@ public class MaterialController {
                                   @RequestParam("titulo") String titulo,
                                   @RequestParam(value = "descripcion", required = false) String descripcion,
                                   @RequestParam("tipo") TipoMaterial tipo,
+                                  @RequestParam(value = "docenteId", required = false) Long docenteId,
+                                  @RequestParam(value = "docenteNombre", required = false) String docenteNombre,
                                   @AuthenticationPrincipal UsuarioAutenticado usuario) {
         ArchivoEntrante entrante;
         try {
@@ -55,7 +68,8 @@ public class MaterialController {
             throw new ReglaNegocioException("No se pudo leer el archivo enviado");
         }
         return MaterialResponse.from(materiales.subirMaterial(
-                new SubirMaterialCommand(materiaId, usuario.id(), titulo, descripcion, tipo, entrante)));
+                new SubirMaterialCommand(materiaId, usuario.id(), titulo, descripcion, tipo, docenteId, docenteNombre,
+                        entrante)));
     }
 
     @GetMapping("/api/materiales/mis-aportes")

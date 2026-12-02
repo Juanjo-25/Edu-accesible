@@ -15,6 +15,7 @@ public class Material {
     private final Long id;
     private final Long materiaId;
     private final Long autorId;
+    private final Long docenteId;
     private final String titulo;
     private final String descripcion;
     private final TipoMaterial tipo;
@@ -29,13 +30,14 @@ public class Material {
     private Instant moderadoEn;
     private final Instant creadoEn;
 
-    public Material(Long id, Long materiaId, Long autorId, String titulo, String descripcion, TipoMaterial tipo,
-                    EstadoMaterial estado, String storagePath, String nombreArchivo, String contentType,
-                    long tamanoBytes, boolean tieneTexto, String motivoRechazo, Long moderadorId,
+    public Material(Long id, Long materiaId, Long autorId, Long docenteId, String titulo, String descripcion,
+                    TipoMaterial tipo, EstadoMaterial estado, String storagePath, String nombreArchivo,
+                    String contentType, long tamanoBytes, boolean tieneTexto, String motivoRechazo, Long moderadorId,
                     Instant moderadoEn, Instant creadoEn) {
         this.id = id;
         this.materiaId = materiaId;
         this.autorId = autorId;
+        this.docenteId = docenteId;
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.tipo = tipo;
@@ -51,13 +53,18 @@ public class Material {
         this.creadoEn = creadoEn;
     }
 
-    public static Material nuevoAporte(Long materiaId, Long autorId, String titulo, String descripcion,
+    /** Todo aporte nuevo debe indicar el docente que dictó el material. */
+    public static Material nuevoAporte(Long materiaId, Long autorId, Long docenteId, String titulo, String descripcion,
                                        TipoMaterial tipo, String storagePath, String nombreArchivo,
                                        FormatoArchivo formato, long tamanoBytes, boolean tieneTexto) {
+        if (docenteId == null) {
+            throw new ReglaNegocioException("Indica el docente que dictó este material");
+        }
         return new Material(
                 null,
                 Validaciones.obligatorio(materiaId, "materiaId"),
                 Validaciones.obligatorio(autorId, "autorId"),
+                docenteId,
                 Validaciones.textoObligatorio(titulo, "titulo", 200),
                 Validaciones.textoOpcional(descripcion, "descripcion", 2000),
                 Validaciones.obligatorio(tipo, "tipo"),
@@ -140,6 +147,11 @@ public class Material {
 
     public Long getAutorId() {
         return autorId;
+    }
+
+    /** Puede ser null en materiales anteriores a la separación por docentes. */
+    public Long getDocenteId() {
+        return docenteId;
     }
 
     public String getTitulo() {

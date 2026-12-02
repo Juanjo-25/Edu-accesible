@@ -49,10 +49,14 @@ public class QuizService implements QuizUseCase {
         Materia materia = materias.buscarPorId(command.materiaId())
                 .orElseThrow(() -> RecursoNoEncontradoException.de("Materia", command.materiaId()));
 
-        List<TextoMaterial> textos = materiales.obtenerTextosAprobados(materia.id(), MAXIMO_MATERIALES_FUENTE);
+        List<TextoMaterial> textos = materiales.obtenerTextosAprobados(materia.id(), command.docenteId(),
+                MAXIMO_MATERIALES_FUENTE);
         if (textos.isEmpty()) {
-            throw new ReglaNegocioException("La materia aún no tiene materiales APROBADOS con texto legible. "
-                    + "Sube un PDF y espera a que un moderador lo apruebe para generar el quiz.");
+            throw new ReglaNegocioException(command.docenteId() == null
+                    ? "La materia aún no tiene materiales publicados con texto legible. "
+                    + "Sube un PDF y espera a que un moderador lo apruebe para generar el quiz."
+                    : "Este docente aún no tiene materiales publicados con texto legible en la materia. "
+                    + "Elige \"Todos los docentes\" o sube un PDF de este docente.");
         }
 
         String contexto = construirContexto(textos);
