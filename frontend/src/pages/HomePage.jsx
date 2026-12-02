@@ -103,7 +103,7 @@ export default function HomePage() {
                 type="search"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Busca una materia: Cálculo, Álgebra, MAT-101..."
+                placeholder="Busca una materia: Cálculo, Bases de Datos, CBS00379..."
                 className="w-full rounded-xl border-0 py-3 pl-12 pr-4 text-base text-slate-800 shadow-lg placeholder:text-slate-400 focus:ring-4 focus:ring-white/40"
               />
             </div>

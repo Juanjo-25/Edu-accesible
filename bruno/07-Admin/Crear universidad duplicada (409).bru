@@ -1,7 +1,7 @@
 meta {
   name: Crear universidad duplicada (409)
   type: http
-  seq: 11
+  seq: 10
 }
 
 post {
@@ -17,13 +17,19 @@ auth:bearer {
 body:json {
   {
     "nombre": "Otra universidad cualquiera",
-    "sigla": "UNAL",
-    "ciudad": "Bogotá"
+    "sigla": "PCJIC",
+    "ciudad": "Medellín"
   }
 }
 
 tests {
   test("409: la sigla ya existe", function () {
     expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().mensaje).to.contain("PCJIC");
   });
+}
+
+docs {
+  POST /api/admin/universidades con `nombre`, `sigla`, `ciudad`, `pais` (opcional) y `destacada`.
+  Responde 201 con la universidad creada; aquí se usa una sigla existente para no crear datos.
 }

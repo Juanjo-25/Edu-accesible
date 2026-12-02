@@ -35,6 +35,7 @@ del material aprobado y **asesores reales** ofrecen tutorías con tarifa por hor
 Edu_accesible/
 ├── database/
 │   ├── supabase_schema.sql            Tablas, índices, RLS, bucket y datos semilla (idempotente)
+│   ├── migracion_solo_politecnico.sql Limpia el catálogo anterior (solo si ya cargaste la versión vieja)
 │   └── seed-files/calculo-limites-derivadas.pdf
 ├── backend/                           Java 21 + Spring Boot (Arquitectura Hexagonal)
 │   ├── Dockerfile                     Multi-stage, listo para Render/Railway
@@ -59,6 +60,25 @@ Edu_accesible/
 | SUB_ADMIN | moderador@bancoestudio.co | `/moderacion` |
 | ASESOR | asesor@bancoestudio.co | `/perfil` |
 | ESTUDIANTE | estudiante@bancoestudio.co | `/asignaturas` |
+
+**Catálogo inicial:** Politécnico Colombiano Jaime Isaza Cadavid (Medellín) con sus carreras de ingeniería. Las
+materias, códigos y semestres salen de los planes de estudio oficiales vigentes que publica la institución en
+[politecnicojic.edu.co](https://www.politecnicojic.edu.co/programas-ingenierias) (consultados el 2 de diciembre de 2026).
+En el catálogo cada carrera ocupa el nivel "Facultad / Carrera" y tiene su propia copia de las materias que comparte con
+otras (por ejemplo, Cálculo Diferencial).
+
+| Carrera | Plan | Materias |
+|---------|------|---------:|
+| Ingeniería Informática | 8210 | 51 |
+| Ingeniería Civil | 9512 | 87 |
+| Ingeniería en Ciencia de Datos | 110A | 46 |
+| Ingeniería en Automatización y Control | 7610 | 54 |
+| Ingeniería en Seguridad y Salud en el Trabajo | 8711 | 59 |
+| Ingeniería de Productividad y Calidad | 9210 | 78 |
+| Ingeniería Agropecuaria | 8611 | 51 |
+
+Se omitieron los cupos genéricos de electivas y líneas de profundización ("Electiva I", "Línea de profundización 1").
+Las optativas con nombre propio sí están incluidas y lo indican en su descripción.
 
 ---
 
@@ -91,9 +111,13 @@ Edu_accesible/
 2. Copia **todo** el contenido de `database/supabase_schema.sql`, pégalo y pulsa **Run**.
 3. Debe responder `Success. No rows returned`. El script es idempotente: puedes volver a ejecutarlo sin duplicar datos.
 
-Esto crea las 10 tablas, los índices, activa Row Level Security, inserta 4 universidades, 28 materias, los 4 usuarios
-de prueba, un asesor con perfil y un material aprobado con texto (para probar el quiz de inmediato) y crea el
-bucket privado **`materiales`** en Storage.
+Esto crea las 10 tablas, los índices, activa Row Level Security, carga el **Politécnico Colombiano Jaime Isaza
+Cadavid** con sus **7 carreras de ingeniería y 426 materias** del pensum oficial, los 4 usuarios de prueba, un asesor
+con perfil y un material aprobado con texto (para probar el quiz de inmediato) y crea el bucket privado
+**`materiales`** en Storage.
+
+> ¿Ya habías ejecutado una versión anterior del script (con UNAL, UdeA, Univalle y UIS)? Ejecuta primero
+> `database/migracion_solo_politecnico.sql` y después vuelve a ejecutar `database/supabase_schema.sql`.
 
 ### Paso 3 · Configurar Supabase Storage (2 min)
 
@@ -189,7 +213,7 @@ Abre **http://localhost:5173** e inicia sesión con cualquiera de los usuarios s
 
 **Recorrido sugerido para comprobar todo (5 min):**
 
-1. `estudiante@` → Asignaturas → busca "calculo" → *Cálculo Diferencial (UNAL)* → pestaña **Generador de Quiz IA** → genera y califica.
+1. `estudiante@` → Asignaturas → carrera *Ingeniería Informática* → busca "calculo" → *Cálculo Diferencial* → pestaña **Generador de Quiz IA** → genera y califica.
 2. En la misma materia → **Subir aporte** (un PDF) → queda *Pendiente* (lo ves en **Mi perfil**).
 3. En **Mi perfil** → postúlate como asesor.
 4. Sal y entra como `moderador@` → **Moderación** → aprueba el aporte.
@@ -229,12 +253,12 @@ cd backend && DB_URL=jdbc:postgresql://localhost:5432/banco_estudio DB_USERNAME=
 | Carpeta | Qué prueba |
 |---------|------------|
 | 01-Autenticacion | Login de los 4 roles, registro, `/me`, errores 400/401 |
-| 02-Catalogo | Métricas, universidades → facultades → materias (búsqueda sin tildes), detalle |
+| 02-Catalogo | Métricas, Politécnico → carreras de ingeniería → materias (búsqueda sin tildes), detalle |
 | 03-Materiales | Listado público, subida multipart de PDF, mis aportes, URL firmada, 403 |
 | 04-Moderacion | Bandeja, vista previa, aprobar, rechazar con motivo, jerarquía de roles |
 | 05-Quiz-IA | Generación de quiz, validaciones |
 | 06-Asesores | Tarjetas por materia, postulación, perfil de tutoría |
-| 07-Admin | Aprobar asesor, promover/revocar Sub-Admin, crear universidad/facultad/materia |
+| 07-Admin | Aprobar asesor, promover/revocar Sub-Admin, permisos y validaciones del catálogo (sin crear datos de prueba) |
 
 **Captura automática de token:** cada login guarda su JWT en variables secretas del entorno
 (`tokenAdmin`, `tokenSubAdmin`, `tokenAsesor`, `tokenEstudiante`, `tokenNuevo`) y las demás peticiones

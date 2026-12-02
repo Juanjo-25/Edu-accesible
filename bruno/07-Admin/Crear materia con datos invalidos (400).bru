@@ -1,0 +1,33 @@
+meta {
+  name: Crear materia con datos invalidos (400)
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/admin/materias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "facultadId": {{facultadId}},
+    "codigo": "",
+    "nombre": "",
+    "semestre": 15
+  }
+}
+
+tests {
+  test("400 con errores por campo", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().campos).to.have.property("codigo");
+    expect(res.getBody().campos).to.have.property("nombre");
+    expect(res.getBody().campos).to.have.property("semestre");
+  });
+}

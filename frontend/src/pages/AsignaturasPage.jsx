@@ -117,7 +117,7 @@ export default function AsignaturasPage() {
               disabled={!universidadId}
               onChange={(e) => actualizarParams({ facultadId: e.target.value })}
             >
-              <option value="">{universidadId ? 'Todas las facultades' : 'Primero elige universidad'}</option>
+              <option value="">{universidadId ? 'Todas las carreras' : 'Primero elige universidad'}</option>
               {(facultades ?? []).map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.nombre}

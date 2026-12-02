@@ -209,69 +209,502 @@ end $$;
 
 -- =====================================================================
 --  8. DATOS SEMILLA
+--  Catálogo inicial: Politécnico Colombiano Jaime Isaza Cadavid (Medellín) y sus carreras de ingeniería.
+--  Fuente: planes de estudio oficiales vigentes publicados por la institución en
+--  https://www.politecnicojic.edu.co/images/downloads/admisiones/planes-de-estudio/<plan>.pdf
+--  (consultados el 2 de diciembre de 2026). Se conservan códigos y semestres oficiales; se omiten
+--  los cupos genéricos de electivas y líneas de profundización. Cada carrera tiene su propia copia
+--  de las materias que comparte con otras (p. ej. Cálculo Diferencial).
+--
+--   Plan  Carrera                                          Materias
+--   110A  Ingeniería en Ciencia de Datos                    46 materias
+--   9512  Ingeniería Civil                                  87 materias
+--   8711  Ingeniería en Seguridad y Salud en el Trabajo     59 materias
+--   7610  Ingeniería en Automatización y Control            54 materias
+--   9210  Ingeniería de Productividad y Calidad             78 materias
+--   8611  Ingeniería Agropecuaria                           51 materias
+--   8210  Ingeniería Informática                            51 materias
+--   Total                                                  426 materias
+--
 --  Contraseña de TODOS los usuarios de prueba:  Password123!
 --  (hash BCrypt $2a$10 compatible con Spring Security BCryptPasswordEncoder)
 -- =====================================================================
 
--- 8.1 Universidades
+-- 8.1 Universidad
 insert into universidades (nombre, sigla, ciudad, pais, destacada) values
-    ('Universidad Nacional de Colombia', 'UNAL',     'Bogotá',   'Colombia', true),
-    ('Universidad de Antioquia',         'UDEA',     'Medellín', 'Colombia', true),
-    ('Universidad del Valle',            'UNIVALLE', 'Cali',     'Colombia', true),
-    ('Universidad Industrial de Santander', 'UIS',   'Bucaramanga', 'Colombia', false)
+    ('Politécnico Colombiano Jaime Isaza Cadavid', 'PCJIC', 'Medellín', 'Colombia', true)
 on conflict (sigla) do nothing;
 
--- 8.2 Facultades
+-- 8.2 Carreras de ingeniería (segundo nivel del catálogo: "Facultad / Carrera")
 insert into facultades (universidad_id, nombre)
-select u.id, f.nombre
+select u.id, c.nombre
 from universidades u
-cross join (values ('Facultad de Ingeniería'), ('Facultad de Ciencias')) as f(nombre)
-where u.sigla in ('UNAL', 'UDEA', 'UNIVALLE', 'UIS')
+cross join (values
+    ('Ingeniería en Ciencia de Datos'),
+    ('Ingeniería Civil'),
+    ('Ingeniería en Seguridad y Salud en el Trabajo'),
+    ('Ingeniería en Automatización y Control'),
+    ('Ingeniería de Productividad y Calidad'),
+    ('Ingeniería Agropecuaria'),
+    ('Ingeniería Informática')
+) as c(nombre)
+where u.sigla = 'PCJIC'
 on conflict (universidad_id, nombre) do nothing;
 
--- 8.3 Materias (Ingeniería)
+-- 8.3 Materias de cada carrera según su pensum oficial
 insert into materias (facultad_id, codigo, nombre, descripcion, semestre)
 select f.id, m.codigo, m.nombre, m.descripcion, m.semestre
-from facultades f
-join universidades u on u.id = f.universidad_id
-cross join (values
-    ('MAT-101', 'Cálculo Diferencial',               'Límites, continuidad, derivadas y sus aplicaciones.', 1),
-    ('MAT-102', 'Álgebra Lineal',                    'Matrices, determinantes, espacios vectoriales y transformaciones lineales.', 2),
-    ('FIS-101', 'Física Mecánica',                   'Cinemática, dinámica, trabajo, energía y momento lineal.', 2),
-    ('SIS-201', 'Programación Orientada a Objetos',  'Clases, objetos, herencia, polimorfismo y patrones básicos.', 3),
-    ('SIS-301', 'Bases de Datos',                    'Modelo relacional, SQL, normalización y transacciones.', 4)
-) as m(codigo, nombre, descripcion, semestre)
-where f.nombre = 'Facultad de Ingeniería'
+from (values
+    ('Ingeniería en Ciencia de Datos', 'CBS00501', 'Matemáticas', '3 créditos · Plan de estudios 110A', 1),
+    ('Ingeniería en Ciencia de Datos', 'CBS00505', 'Habilidades Comunicativas I', '2 créditos · Plan de estudios 110A', 1),
+    ('Ingeniería en Ciencia de Datos', 'CBS00506', 'Humanidades I', '2 créditos · Plan de estudios 110A', 1),
+    ('Ingeniería en Ciencia de Datos', 'ING01179', 'Algoritmos y Programación 1', '4 créditos · Plan de estudios 110A', 1),
+    ('Ingeniería en Ciencia de Datos', 'ING01180', 'Matemáticas Discretas 1', '4 créditos · Plan de estudios 110A', 1),
+    ('Ingeniería en Ciencia de Datos', 'ING01435', 'Introducción a la Ingeniería', '2 créditos · Plan de estudios 110A', 1),
+    ('Ingeniería en Ciencia de Datos', 'CBS00502', 'Geometría Vectorial', '3 créditos · Plan de estudios 110A', 2),
+    ('Ingeniería en Ciencia de Datos', 'CBS00509', 'Cálculo Diferencial', '3 créditos · Plan de estudios 110A', 2),
+    ('Ingeniería en Ciencia de Datos', 'CBS00512', 'Habilidades Comunicativas II', '2 créditos · Plan de estudios 110A', 2),
+    ('Ingeniería en Ciencia de Datos', 'CBS00516', 'Estadística', '3 créditos · Plan de estudios 110A', 2),
+    ('Ingeniería en Ciencia de Datos', 'EFD00533', 'Deporte, Arte y Recreación', '1 crédito · Plan de estudios 110A', 2),
+    ('Ingeniería en Ciencia de Datos', 'ING01181', 'Algoritmos y Programación 2', '4 créditos · Plan de estudios 110A', 2),
+    ('Ingeniería en Ciencia de Datos', 'CBS00513', 'Humanidades II', '2 créditos · Plan de estudios 110A', 3),
+    ('Ingeniería en Ciencia de Datos', 'CBS00514', 'Cálculo Integral', '3 créditos · Plan de estudios 110A', 3),
+    ('Ingeniería en Ciencia de Datos', 'CBS00515', 'Álgebra Lineal', '3 créditos · Plan de estudios 110A', 3),
+    ('Ingeniería en Ciencia de Datos', 'ING01188', 'Bases de Datos 1', '4 créditos · Plan de estudios 110A', 3),
+    ('Ingeniería en Ciencia de Datos', 'ING01436', 'Algoritmos y Programación 3', '4 créditos · Plan de estudios 110A', 3),
+    ('Ingeniería en Ciencia de Datos', 'CBS00415', 'Cálculo de Varias Variables', '3 créditos · Plan de estudios 110A', 4),
+    ('Ingeniería en Ciencia de Datos', 'CBS00519', 'Estadística Inferencial', '3 créditos · Plan de estudios 110A', 4),
+    ('Ingeniería en Ciencia de Datos', 'ING01437', 'Modelos Lineales', '3 créditos · Plan de estudios 110A', 4),
+    ('Ingeniería en Ciencia de Datos', 'ING01438', 'Bases de Datos 2', '3 créditos · Plan de estudios 110A', 4),
+    ('Ingeniería en Ciencia de Datos', 'ING01458', 'Física del Movimiento', '3 créditos · Plan de estudios 110A', 4),
+    ('Ingeniería en Ciencia de Datos', 'ING01460', 'Pedagogía Constitucional', '1 crédito · Plan de estudios 110A', 4),
+    ('Ingeniería en Ciencia de Datos', 'CBS00518', 'Ecuaciones Diferenciales', '3 créditos · Plan de estudios 110A', 5),
+    ('Ingeniería en Ciencia de Datos', 'ING01205', 'Sistemas y Organizaciones', '2 créditos · Plan de estudios 110A', 5),
+    ('Ingeniería en Ciencia de Datos', 'ING01439', 'Estadística no Paramétrica', '3 créditos · Plan de estudios 110A', 5),
+    ('Ingeniería en Ciencia de Datos', 'ING01440', 'Proyecto Integrador', '2 créditos · Plan de estudios 110A', 5),
+    ('Ingeniería en Ciencia de Datos', 'ING01441', 'Ingeniería de Software', '3 créditos · Plan de estudios 110A', 5),
+    ('Ingeniería en Ciencia de Datos', 'ING01459', 'Electricidad y Magnetismo', '3 créditos · Plan de estudios 110A', 5),
+    ('Ingeniería en Ciencia de Datos', 'CBS00520', 'Métodos Numéricos', '3 créditos · Plan de estudios 110A', 6),
+    ('Ingeniería en Ciencia de Datos', 'ING01442', 'Modelos y Simulación', '3 créditos · Plan de estudios 110A', 6),
+    ('Ingeniería en Ciencia de Datos', 'ING01443', 'Grandes Volúmenes de Datos', '4 créditos · Plan de estudios 110A', 6),
+    ('Ingeniería en Ciencia de Datos', 'ING01444', 'Minería de Datos', '4 créditos · Plan de estudios 110A', 6),
+    ('Ingeniería en Ciencia de Datos', 'ING01445', 'Formulación y Evaluación de Proyectos', '3 créditos · Plan de estudios 110A', 6),
+    ('Ingeniería en Ciencia de Datos', 'CBS00526', 'Metodología de la Investigación', '2 créditos · Plan de estudios 110A', 7),
+    ('Ingeniería en Ciencia de Datos', 'ING01446', 'Inteligencia Artificial', '3 créditos · Plan de estudios 110A', 7),
+    ('Ingeniería en Ciencia de Datos', 'ING01447', 'Gestión de Proyectos', '3 créditos · Plan de estudios 110A', 7),
+    ('Ingeniería en Ciencia de Datos', 'ING01448', 'Computación en la Nube', '3 créditos · Plan de estudios 110A', 7),
+    ('Ingeniería en Ciencia de Datos', 'ING01449', 'Visualización de Datos', '3 créditos · Plan de estudios 110A', 7),
+    ('Ingeniería en Ciencia de Datos', 'ING01450', 'Inteligencia de Negocios', '3 créditos · Plan de estudios 110A', 7),
+    ('Ingeniería en Ciencia de Datos', 'CBS00525', 'Ética y Ciudadanía', '2 créditos · Plan de estudios 110A', 8),
+    ('Ingeniería en Ciencia de Datos', 'ING01333', 'Emprendimiento Empresarial', '2 créditos · Plan de estudios 110A', 8),
+    ('Ingeniería en Ciencia de Datos', 'ING01451', 'Aprendizaje de Máquina', '4 créditos · Plan de estudios 110A', 8),
+    ('Ingeniería en Ciencia de Datos', 'ING01454', 'Seguridad de los Datos', '4 créditos · Plan de estudios 110A', 8),
+    ('Ingeniería en Ciencia de Datos', 'ING01457', 'Trabajo de Grado', '7 créditos · Plan de estudios 110A', 9),
+    ('Ingeniería en Ciencia de Datos', 'ING01461', 'Ecología', '1 crédito · Plan de estudios 110A', 9),
+    ('Ingeniería Civil', 'CBS00024', 'Geometría', '3 créditos · Plan de estudios 9512', 1),
+    ('Ingeniería Civil', 'CBS00376', 'Lengua Materna', '2 créditos · Plan de estudios 9512', 1),
+    ('Ingeniería Civil', 'CBS00406', 'Álgebra y Trigonometría', '3 créditos · Plan de estudios 9512', 1),
+    ('Ingeniería Civil', 'CBS00407', 'Química General', '4 créditos · Plan de estudios 9512', 1),
+    ('Ingeniería Civil', 'ING01000', 'Introducción al Área Profesional', '2 créditos · Plan de estudios 9512', 1),
+    ('Ingeniería Civil', 'ING01509', 'Dibujo', '3 créditos · Plan de estudios 9512', 1),
+    ('Ingeniería Civil', 'CBS00380', 'Física del Movimiento', '4 créditos · Plan de estudios 9512', 2),
+    ('Ingeniería Civil', 'CBS00506', 'Humanidades I', '2 créditos · Plan de estudios 9512', 2),
+    ('Ingeniería Civil', 'CBS00509', 'Cálculo Diferencial', '3 créditos · Plan de estudios 9512', 2),
+    ('Ingeniería Civil', 'EFD00533', 'Deporte, Arte y Recreación', '1 crédito · Plan de estudios 9512', 2),
+    ('Ingeniería Civil', 'ING01003', 'Topografía', '4 créditos · Plan de estudios 9512', 2),
+    ('Ingeniería Civil', 'ING01462', 'Fundamentos de Programación', '3 créditos · Plan de estudios 9512', 2),
+    ('Ingeniería Civil', 'CBS00409', 'Física de Ondas y Óptica', '4 créditos · Plan de estudios 9512', 3),
+    ('Ingeniería Civil', 'CBS00514', 'Cálculo Integral', '3 créditos · Plan de estudios 9512', 3),
+    ('Ingeniería Civil', 'CBS00515', 'Álgebra Lineal', '3 créditos · Plan de estudios 9512', 3),
+    ('Ingeniería Civil', 'ING01463', 'Materiales de la Construcción', '3 créditos · Plan de estudios 9512', 3),
+    ('Ingeniería Civil', 'ING01511', 'Geología para Ingenieros', '3 créditos · Plan de estudios 9512', 3),
+    ('Ingeniería Civil', 'CBS00097', 'Pedagogía Constitucional', '1 crédito · Plan de estudios 9512', 4),
+    ('Ingeniería Civil', 'CBS00410', 'Cálculo Multivariado', '3 créditos · Plan de estudios 9512', 4),
+    ('Ingeniería Civil', 'CBS00411', 'Estadística y Probabilidades', '3 créditos · Plan de estudios 9512', 4),
+    ('Ingeniería Civil', 'ING00116', 'Diseño Geométrico de Vías', '4 créditos · Plan de estudios 9512', 4),
+    ('Ingeniería Civil', 'ING01512', 'Estática', '3 créditos · Plan de estudios 9512', 4),
+    ('Ingeniería Civil', 'ING01513', 'Construcción de Edificaciones', '3 créditos · Plan de estudios 9512', 4),
+    ('Ingeniería Civil', 'CBS00518', 'Ecuaciones Diferenciales', '3 créditos · Plan de estudios 9512', 5),
+    ('Ingeniería Civil', 'ING00590', 'Costos y Programación de Obras Civiles', '3 créditos · Plan de estudios 9512', 5),
+    ('Ingeniería Civil', 'ING01514', 'Mecánica de Fluidos', '3 créditos · Plan de estudios 9512', 5),
+    ('Ingeniería Civil', 'ING01515', 'Mecánica de Sólidos', '4 créditos · Plan de estudios 9512', 5),
+    ('Ingeniería Civil', 'ING01516', 'Geomática', '3 créditos · Plan de estudios 9512', 5),
+    ('Ingeniería Civil', 'ING01005', 'Mecánica de Suelos', '4 créditos · Plan de estudios 9512', 6),
+    ('Ingeniería Civil', 'ING01222', 'Métodos Numéricos', '3 créditos · Plan de estudios 9512', 6),
+    ('Ingeniería Civil', 'ING01517', 'Hidrología', '3 créditos · Plan de estudios 9512', 6),
+    ('Ingeniería Civil', 'ING01518', 'Análisis Clásico de Estructuras', '3 créditos · Plan de estudios 9512', 6),
+    ('Ingeniería Civil', 'ING01519', 'Construcción de Vías', '3 créditos · Plan de estudios 9512', 6),
+    ('Ingeniería Civil', 'ING00595', 'Interventoría de Obras Civiles', '3 créditos · Plan de estudios 9512', 7),
+    ('Ingeniería Civil', 'ING01141', 'Cimentaciones', '3 créditos · Plan de estudios 9512', 7),
+    ('Ingeniería Civil', 'ING01464', 'Hidráulica', '4 créditos · Plan de estudios 9512', 7),
+    ('Ingeniería Civil', 'ING01520', 'Análisis Matricial de Estructuras', '3 créditos · Plan de estudios 9512', 7),
+    ('Ingeniería Civil', 'ING01521', 'Ingeniería de Tránsito', '3 créditos · Plan de estudios 9512', 7),
+    ('Ingeniería Civil', 'CBS00526', 'Metodología de la Investigación', '2 créditos · Plan de estudios 9512', 8),
+    ('Ingeniería Civil', 'ING00114', 'Pavimentos', '4 créditos · Plan de estudios 9512', 8),
+    ('Ingeniería Civil', 'ING01143', 'Diseño de Estructuras en Hormigón I', '4 créditos · Plan de estudios 9512', 8),
+    ('Ingeniería Civil', 'ING01145', 'Acueductos y Alcantarillados', '3 créditos · Plan de estudios 9512', 8),
+    ('Ingeniería Civil', 'ING01465', 'Construcción Sostenible', '3 créditos · Plan de estudios 9512', 8),
+    ('Ingeniería Civil', 'ING01146', 'Diseño de Estructuras en Hormigón II', '3 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01164', 'Estabilidad de Taludes', '3 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01170', 'Hidráulica Fluvial', '3 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01260', 'Hidrogeología', '3 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01471', 'Materiales Sostenibles', 'Optativa · 2 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01472', 'Degradación de Materiales', 'Optativa · 2 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01473', 'Mecánica de Rocas', 'Optativa · 2 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01474', 'Diseño con Geosintéticos', 'Optativa · 2 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01475', 'Diseño de Estructuras Metálicas', 'Optativa · 2 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01476', 'Dinámica Estructural', 'Optativa · 2 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01477', 'Geoestadística Aplicada', 'Optativa · 2 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01478', 'Planificación de Recursos Hídricos', 'Optativa · 2 créditos · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01507', 'Ética Profesional', '1 crédito · Plan de estudios 9512', 9),
+    ('Ingeniería Civil', 'ING01014', 'Gestión Ambiental', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01147', 'Formulación y Evaluación de Proyectos', '3 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01148', 'Emprendimiento e Innovación', '3 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01466', 'Proyecto Integrador de Resultados de Aprendizaje', '2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01479', 'Análisis del Ciclo de Vida', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01481', 'Túneles', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01482', 'Mejoramiento de Suelos', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01483', 'Estructuras Sismoresistentes en Acero', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01484', 'Temas Especiales de Ingeniería Sísmica', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01485', 'Modelación con Información de Sensores Remotos', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01486', 'Análisis Estadístico de Extremos en Series Temporales', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01487', 'Gestión de Calidad en la Construcción', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01488', 'Supervisión Estructural', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01489', 'Análisis y Diseño de Mampostería', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01490', 'Tecnología del Concreto', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01491', 'Gestión de la Infraestructura Vial', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01492', 'Pavimentos Especiales', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01493', 'Dinámica de Suelos', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01494', 'Metodología BIM', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01495', 'Mecánica de Suelos Parcialmente Saturados', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01496', 'Patología Estructural', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01497', 'Cartografía y Catastro', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01498', 'Ingeniería Geotécnica', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01499', 'Geotecnia de Suelos Tropicales', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01500', 'Diseño y Construcción de Estructuras Prefabricadas', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01501', 'Puentes', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01502', 'Hormigón Postensado', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01503', 'Tratamiento de Aguas Residuales', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01504', 'Mecánica de Suelos Experimentales', 'Optativa · 2 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01508', 'Trabajo de Grado/Práctica Profesional', 'Plan de estudios 9512', 10),
+    ('Ingeniería Civil', 'ING01548', 'Diseño Estructural de Edificaciones en Guadua', 'Optativa · 3 créditos · Plan de estudios 9512', 10),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00501', 'Matemáticas', '3 créditos · Plan de estudios 8711', 1),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00502', 'Geometría Vectorial', '3 créditos · Plan de estudios 8711', 1),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00503', 'Química General', '3 créditos · Plan de estudios 8711', 1),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00504', 'Laboratorio de Química General', '1 crédito · Plan de estudios 8711', 1),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00506', 'Humanidades I', '2 créditos · Plan de estudios 8711', 1),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01261', 'Introducción a la Ingeniería Seguridad y Salud en el Trabajo', '2 créditos · Plan de estudios 8711', 1),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01262', 'Hojas de Cálculo', '2 créditos · Plan de estudios 8711', 1),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00505', 'Habilidades Comunicativas I', '2 créditos · Plan de estudios 8711', 2),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00509', 'Cálculo Diferencial', '3 créditos · Plan de estudios 8711', 2),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00513', 'Humanidades II', '2 créditos · Plan de estudios 8711', 2),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00515', 'Álgebra Lineal', '3 créditos · Plan de estudios 8711', 2),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00963', 'Dibujo', '3 créditos · Plan de estudios 8711', 2),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01580', 'Química Orgánica', '2 créditos · Plan de estudios 8711', 2),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01581', 'Procesos y Operaciones Seguras', '3 créditos · Plan de estudios 8711', 2),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00510', 'Física del Movimiento', '3 créditos · Plan de estudios 8711', 3),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00511', 'Laboratorio de Física del Movimiento', '1 crédito · Plan de estudios 8711', 3),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00512', 'Habilidades Comunicativas II', '2 créditos · Plan de estudios 8711', 3),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00514', 'Cálculo Integral', '3 créditos · Plan de estudios 8711', 3),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00526', 'Metodología de la Investigación', '2 créditos · Plan de estudios 8711', 3),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01264', 'Riesgo Mecánico', '3 créditos · Plan de estudios 8711', 3),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01265', 'Procesos Industriales', '2 créditos · Plan de estudios 8711', 3),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ADM00380', 'Finanzas Básicas', '2 créditos · Plan de estudios 8711', 4),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00415', 'Cálculo de Varias Variables', '3 créditos · Plan de estudios 8711', 4),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00518', 'Ecuaciones Diferenciales', '3 créditos · Plan de estudios 8711', 4),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00409', 'Seguridad en Trabajo de Alto Riesgo', '3 créditos · Plan de estudios 8711', 4),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00991', 'Termodinámica', '3 créditos · Plan de estudios 8711', 4),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01582', 'Fundamentos de Electricidad', '2 créditos · Plan de estudios 8711', 4),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01267', 'Protección Radiológica', '3 créditos · Plan de estudios 8711', 5),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01268', 'Seguridad Eléctrica', '2 créditos · Plan de estudios 8711', 5),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01269', 'Gestión del Riesgo de Emergencias y Desastres', '2 créditos · Plan de estudios 8711', 5),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01270', 'Anatomía', '3 créditos · Plan de estudios 8711', 5),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01337', 'Formulación y Evaluación de Proyectos', '3 créditos · Plan de estudios 8711', 5),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01583', 'Mecánica de Fluidos', '3 créditos · Plan de estudios 8711', 5),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ADM00232', 'Emprendimiento Empresarial', '2 créditos · Plan de estudios 8711', 6),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00400', 'Medicina del Trabajo', '3 créditos · Plan de estudios 8711', 6),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01271', 'Estadística Aplicada a la Seguridad y Salud en el Trabajo', '3 créditos · Plan de estudios 8711', 6),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01272', 'Diseño de Redes contra Incendios', '3 créditos · Plan de estudios 8711', 6),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01273', 'Iluminación', '2 créditos · Plan de estudios 8711', 6),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01584', 'Ventilación Industrial', '3 créditos · Plan de estudios 8711', 6),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00163', 'Ergonomía', '3 créditos · Plan de estudios 8711', 7),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00957', 'Diseño de Equipos de Limpieza de Aire', '3 créditos · Plan de estudios 8711', 7),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00958', 'Ruido', '3 créditos · Plan de estudios 8711', 7),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00994', 'Temperaturas Extremas', '3 créditos · Plan de estudios 8711', 7),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01274', 'Legislación Laboral', '2 créditos · Plan de estudios 8711', 7),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01275', 'Andragogía en Seguridad y Salud en el Trabajo', '2 créditos · Plan de estudios 8711', 7),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00997', 'Vibraciones', '3 créditos · Plan de estudios 8711', 8),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00999', 'Toxicología', '2 créditos · Plan de estudios 8711', 8),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01276', 'Ecología y Ambiente', '3 créditos · Plan de estudios 8711', 8),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01277', 'Riesgo Químico', '3 créditos · Plan de estudios 8711', 8),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01278', 'Riesgos Psicosociales', '2 créditos · Plan de estudios 8711', 8),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01279', 'Riesgo Biológico', '2 créditos · Plan de estudios 8711', 8),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01322', 'Gerencia de Salud Ocupacional', '3 créditos · Plan de estudios 8711', 8),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'CBS00525', 'Ética y Ciudadanía', '2 créditos · Plan de estudios 8711', 9),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'EFD00068', 'Deporte,Arte y Recreación', '1 crédito · Plan de estudios 8711', 9),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING00094', 'Gestión Ambiental', '3 créditos · Plan de estudios 8711', 9),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01280', 'Proyecto Integrador', '2 créditos · Plan de estudios 8711', 9),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01281', 'Vigilancia Epidemiológica', '3 créditos · Plan de estudios 8711', 9),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01282', 'Control de Pérdidas', '2 créditos · Plan de estudios 8711', 9),
+    ('Ingeniería en Seguridad y Salud en el Trabajo', 'ING01025', 'Trabajo de Grado', '10 créditos · Plan de estudios 8711', 10),
+    ('Ingeniería en Automatización y Control', 'CBS00001', 'Matemáticas', '4 créditos · Plan de estudios 7610', 1),
+    ('Ingeniería en Automatización y Control', 'CBS00027', 'Química', '4 créditos · Plan de estudios 7610', 1),
+    ('Ingeniería en Automatización y Control', 'CBS00030', 'Lengua Materna', '2 créditos · Plan de estudios 7610', 1),
+    ('Ingeniería en Automatización y Control', 'CBS00031', 'Humanidades 1 (Cultura Contemporánea)', '2 créditos · Plan de estudios 7610', 1),
+    ('Ingeniería en Automatización y Control', 'CBS00425', 'Geometría Vectorial', '3 créditos · Plan de estudios 7610', 1),
+    ('Ingeniería en Automatización y Control', 'ING01247', 'Introducción a la Automatización', '1 crédito · Plan de estudios 7610', 1),
+    ('Ingeniería en Automatización y Control', 'CBS00009', 'Cálculo Diferencial', '3 créditos · Plan de estudios 7610', 2),
+    ('Ingeniería en Automatización y Control', 'CBS00074', 'Estadística', '3 créditos · Plan de estudios 7610', 2),
+    ('Ingeniería en Automatización y Control', 'CBS00079', 'Física del Movimiento', '4 créditos · Plan de estudios 7610', 2),
+    ('Ingeniería en Automatización y Control', 'CBS00097', 'Pedagogía Constitucional', '1 crédito · Plan de estudios 7610', 2),
+    ('Ingeniería en Automatización y Control', 'ING00057', 'Circuitos Eléctricos 1', '3 créditos · Plan de estudios 7610', 2),
+    ('Ingeniería en Automatización y Control', 'ING01248', 'Programación Básica', '3 créditos · Plan de estudios 7610', 2),
+    ('Ingeniería en Automatización y Control', 'CBS00010', 'Cálculo Integral', '3 créditos · Plan de estudios 7610', 3),
+    ('Ingeniería en Automatización y Control', 'CBS00408', 'Álgebra Lineal', '3 créditos · Plan de estudios 7610', 3),
+    ('Ingeniería en Automatización y Control', 'EFD00230', 'Deporte,Arte y Recreación', '1 crédito · Plan de estudios 7610', 3),
+    ('Ingeniería en Automatización y Control', 'ING00058', 'Circuitos Eléctricos 2', '3 créditos · Plan de estudios 7610', 3),
+    ('Ingeniería en Automatización y Control', 'ING00075', 'Electrónica Análoga 1', '3 créditos · Plan de estudios 7610', 3),
+    ('Ingeniería en Automatización y Control', 'ING01249', 'Medición e Instrumentación Industrial 1', '3 créditos · Plan de estudios 7610', 3),
+    ('Ingeniería en Automatización y Control', 'CBS00011', 'Cálculo de Varias Variables', '3 créditos · Plan de estudios 7610', 4),
+    ('Ingeniería en Automatización y Control', 'CBS00013', 'Ecuaciones Diferenciales', '3 créditos · Plan de estudios 7610', 4),
+    ('Ingeniería en Automatización y Control', 'CBS00014', 'Electricidad y Magnetismo', '4 créditos · Plan de estudios 7610', 4),
+    ('Ingeniería en Automatización y Control', 'CBS00102', 'Ética', '1 crédito · Plan de estudios 7610', 4),
+    ('Ingeniería en Automatización y Control', 'ING00076', 'Electrónica Análoga 2', '3 créditos · Plan de estudios 7610', 4),
+    ('Ingeniería en Automatización y Control', 'ING01250', 'Medición e Instrumentación Industrial 2', '3 créditos · Plan de estudios 7610', 4),
+    ('Ingeniería en Automatización y Control', 'CBS00032', 'Humanidades 2 (Cultura Política)', '2 créditos · Plan de estudios 7610', 5),
+    ('Ingeniería en Automatización y Control', 'CBS00413', 'Métodos Numéricos', '3 créditos · Plan de estudios 7610', 5),
+    ('Ingeniería en Automatización y Control', 'ING00232', 'Metrología', '3 créditos · Plan de estudios 7610', 5),
+    ('Ingeniería en Automatización y Control', 'ING01253', 'Termodinámica', '3 créditos · Plan de estudios 7610', 5),
+    ('Ingeniería en Automatización y Control', 'ING01254', 'Electrónica Digital y Microcontroladores', '3 créditos · Plan de estudios 7610', 5),
+    ('Ingeniería en Automatización y Control', 'ING01255', 'Electroneumática y PLC', '3 créditos · Plan de estudios 7610', 5),
+    ('Ingeniería en Automatización y Control', 'CAG00100', 'Ecología', '2 créditos · Plan de estudios 7610', 6),
+    ('Ingeniería en Automatización y Control', 'ING00092', 'Procesos Industriales', '3 créditos · Plan de estudios 7610', 6),
+    ('Ingeniería en Automatización y Control', 'ING00284', 'Matemáticas Especiales', '3 créditos · Plan de estudios 7610', 6),
+    ('Ingeniería en Automatización y Control', 'ING01258', 'Automatización de Máquinas Eléctricas', '3 créditos · Plan de estudios 7610', 6),
+    ('Ingeniería en Automatización y Control', 'ING01259', 'Mantenimiento Industrial', '2 créditos · Plan de estudios 7610', 6),
+    ('Ingeniería en Automatización y Control', 'ING01328', 'Programación Avanzada', '2 créditos · Plan de estudios 7610', 6),
+    ('Ingeniería en Automatización y Control', 'ING01329', 'Señales y Sistemas', '3 créditos · Plan de estudios 7610', 7),
+    ('Ingeniería en Automatización y Control', 'ING01330', 'Modelación y Simulación de Sistemas', '3 créditos · Plan de estudios 7610', 7),
+    ('Ingeniería en Automatización y Control', 'ING01331', 'Mecatrónica', '3 créditos · Plan de estudios 7610', 7),
+    ('Ingeniería en Automatización y Control', 'ING01332', 'Sistemas Embebidos', '3 créditos · Plan de estudios 7610', 7),
+    ('Ingeniería en Automatización y Control', 'ING01333', 'Emprendimiento Empresarial', '2 créditos · Plan de estudios 7610', 7),
+    ('Ingeniería en Automatización y Control', 'ING00211', 'Identificación de Sistemas', '3 créditos · Plan de estudios 7610', 8),
+    ('Ingeniería en Automatización y Control', 'ING01334', 'Materiales de Ingeniería', '3 créditos · Plan de estudios 7610', 8),
+    ('Ingeniería en Automatización y Control', 'ING01335', 'Robótica del Servicio', '3 créditos · Plan de estudios 7610', 8),
+    ('Ingeniería en Automatización y Control', 'ING01336', 'Inteligencia Artificial', '3 créditos · Plan de estudios 7610', 8),
+    ('Ingeniería en Automatización y Control', 'ING01337', 'Formulación y Evaluación de Proyectos', '3 créditos · Plan de estudios 7610', 8),
+    ('Ingeniería en Automatización y Control', 'ING01338', 'Control Análogo y Digital', '3 créditos · Plan de estudios 7610', 9),
+    ('Ingeniería en Automatización y Control', 'ING01339', 'Robótica Industrial', '3 créditos · Plan de estudios 7610', 9),
+    ('Ingeniería en Automatización y Control', 'ING01340', 'Automatización Avanzada', '3 créditos · Plan de estudios 7610', 9),
+    ('Ingeniería en Automatización y Control', 'ING01341', 'Fundamentos de Investigación', '3 créditos · Plan de estudios 7610', 9),
+    ('Ingeniería en Automatización y Control', 'ING01342', 'Control Avanzado', '3 créditos · Plan de estudios 7610', 10),
+    ('Ingeniería en Automatización y Control', 'ING01343', 'Control Inteligente', '3 créditos · Plan de estudios 7610', 10),
+    ('Ingeniería en Automatización y Control', 'ING01344', 'Comunicaciones Industriales', '3 créditos · Plan de estudios 7610', 10),
+    ('Ingeniería en Automatización y Control', 'ING01345', 'Trabajo de Grado / Práctica', '4 créditos · Plan de estudios 7610', 10),
+    ('Ingeniería de Productividad y Calidad', 'ADM00021', 'Administración', '2 créditos · Plan de estudios 9210', 1),
+    ('Ingeniería de Productividad y Calidad', 'ADM00102', 'Logística de Transporte y Distribución', '3 créditos · Plan de estudios 9210', 1),
+    ('Ingeniería de Productividad y Calidad', 'ADM00913', 'Cátedra Institucional', '1 crédito · Plan de estudios 9210', 1),
+    ('Ingeniería de Productividad y Calidad', 'ADM00914', 'Algoritmos y Programación', '3 créditos · Plan de estudios 9210', 1),
+    ('Ingeniería de Productividad y Calidad', 'CBS00024', 'Geometría', '3 créditos · Plan de estudios 9210', 1),
+    ('Ingeniería de Productividad y Calidad', 'CBS00030', 'Lengua Materna', '2 créditos · Plan de estudios 9210', 1),
+    ('Ingeniería de Productividad y Calidad', 'CBS00031', 'Humanidades 1 (Cultura Contemporánea)', '2 créditos · Plan de estudios 9210', 1),
+    ('Ingeniería de Productividad y Calidad', 'CBS00401', 'Matemáticas', '3 créditos · Plan de estudios 9210', 1),
+    ('Ingeniería de Productividad y Calidad', 'ADM00008', 'Principios de Economía', '3 créditos · Plan de estudios 9210', 2),
+    ('Ingeniería de Productividad y Calidad', 'ADM00915', 'Contabilidad, Costos y Presupuestos', '3 créditos · Plan de estudios 9210', 2),
+    ('Ingeniería de Productividad y Calidad', 'ADM00916', 'Teoría General de Sistemas', '1 crédito · Plan de estudios 9210', 2),
+    ('Ingeniería de Productividad y Calidad', 'CBS00005', 'Álgebra Lineal', '3 créditos · Plan de estudios 9210', 2),
+    ('Ingeniería de Productividad y Calidad', 'CBS00009', 'Cálculo Diferencial', '3 créditos · Plan de estudios 9210', 2),
+    ('Ingeniería de Productividad y Calidad', 'CBS00074', 'Estadística', '3 créditos · Plan de estudios 9210', 2),
+    ('Ingeniería de Productividad y Calidad', 'ADM00381', 'Principios de Producción y Productividad', '3 créditos · Plan de estudios 9210', 3),
+    ('Ingeniería de Productividad y Calidad', 'ADM00866', 'Economía Política', '2 créditos · Plan de estudios 9210', 3),
+    ('Ingeniería de Productividad y Calidad', 'ADM00917', 'Principios de Calidad', '3 créditos · Plan de estudios 9210', 3),
+    ('Ingeniería de Productividad y Calidad', 'CBS00010', 'Cálculo Integral', '3 créditos · Plan de estudios 9210', 3),
+    ('Ingeniería de Productividad y Calidad', 'CBS00032', 'Humanidades 2 (Cultura Política)', '2 créditos · Plan de estudios 9210', 3),
+    ('Ingeniería de Productividad y Calidad', 'CBS00033', 'Humanidades 3 (Geopolítica)', '2 créditos · Plan de estudios 9210', 3),
+    ('Ingeniería de Productividad y Calidad', 'CBS00079', 'Física del Movimiento', '4 créditos · Plan de estudios 9210', 3),
+    ('Ingeniería de Productividad y Calidad', 'ADM00005', 'Estadística Inferencial', '3 créditos · Plan de estudios 9210', 4),
+    ('Ingeniería de Productividad y Calidad', 'ADM00007', 'Ingeniería Económica', '3 créditos · Plan de estudios 9210', 4),
+    ('Ingeniería de Productividad y Calidad', 'ADM00536', 'Gestión del Talento Humano', '2 créditos · Plan de estudios 9210', 4),
+    ('Ingeniería de Productividad y Calidad', 'ADM00918', 'Ingeniería del Trabajo', '3 créditos · Plan de estudios 9210', 4),
+    ('Ingeniería de Productividad y Calidad', 'ADM00948', 'Métodos Numéricos', '3 créditos · Plan de estudios 9210', 4),
+    ('Ingeniería de Productividad y Calidad', 'CBS00011', 'Cálculo de Varias Variables', '3 créditos · Plan de estudios 9210', 4),
+    ('Ingeniería de Productividad y Calidad', 'CBS00013', 'Ecuaciones Diferenciales', '3 créditos · Plan de estudios 9210', 4),
+    ('Ingeniería de Productividad y Calidad', 'CBS00014', 'Electricidad y Magnetismo', '4 créditos · Plan de estudios 9210', 4),
+    ('Ingeniería de Productividad y Calidad', 'ADM00023', 'Administración de Salarios', '3 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'ADM00096', 'Equipos y Procesos Industriales', '3 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'ADM00168', 'Control Estadístico de Calidad', '3 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'ADM00278', 'Gestión de Mercados', '3 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'ADM00919', 'Gestión Financiera', '3 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'ADM00920', 'Gestión de Empresas Públicas', '3 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'ADM00921', 'Diseño de Experimentos', '3 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'ADM00922', 'Estadística no Paramétrica', '3 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'CAG00100', 'Ecología', '2 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'CBS00035', 'Metodología de la Investigación', '2 créditos · Plan de estudios 9210', 5),
+    ('Ingeniería de Productividad y Calidad', 'ADM00172', 'Modelos Cuantitativos de Producción 1', '3 créditos · Plan de estudios 9210', 6),
+    ('Ingeniería de Productividad y Calidad', 'ADM00177', 'Procesos de Manufactura', '3 créditos · Plan de estudios 9210', 6),
+    ('Ingeniería de Productividad y Calidad', 'ADM00923', 'Gerencia de Proyectos', '3 créditos · Plan de estudios 9210', 6),
+    ('Ingeniería de Productividad y Calidad', 'ADM00924', 'Proyecto Integrador 1', '2 créditos · Plan de estudios 9210', 6),
+    ('Ingeniería de Productividad y Calidad', 'ADM00925', 'Gestión de la Calidad', '3 créditos · Plan de estudios 9210', 6),
+    ('Ingeniería de Productividad y Calidad', 'ADM00926', 'Fundamentos de Administración de la Producción', '3 créditos · Plan de estudios 9210', 6),
+    ('Ingeniería de Productividad y Calidad', 'CDI00046', 'Inglés 4', '2 créditos · Plan de estudios 9210', 6),
+    ('Ingeniería de Productividad y Calidad', 'ADM00174', 'Modelos Cuantitativos de Producción 2', '3 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'ADM00860', 'Logística Inversa', '3 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'ADM00861', 'Legislación Aduanera', '3 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'ADM00927', 'Herramientas Avanzadas de Productividad', '3 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'ADM00928', 'Modelos y Auditoría de Sistemas de Gestión', '3 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'ADM00929', 'Ingeniería de Calidad', '3 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'ADM00930', 'Teoría de Decisiones', '3 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'CDI00047', 'Inglés 5', '2 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'EFD00230', 'Deporte,Arte y Recreación', '1 crédito · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'ING00017', 'Modelos y Simulación', '3 créditos · Plan de estudios 9210', 7),
+    ('Ingeniería de Productividad y Calidad', 'ADM00179', 'Gerencia de Operaciones', '3 créditos · Plan de estudios 9210', 8),
+    ('Ingeniería de Productividad y Calidad', 'ADM00189', 'Distribución Física Internacional', '3 créditos · Plan de estudios 9210', 8),
+    ('Ingeniería de Productividad y Calidad', 'ADM00931', 'Emprendimiento Empresarial', '1 crédito · Plan de estudios 9210', 8),
+    ('Ingeniería de Productividad y Calidad', 'ADM00932', 'Gestión Metrológica', '3 créditos · Plan de estudios 9210', 8),
+    ('Ingeniería de Productividad y Calidad', 'ADM00933', 'Gestión del Mejoramiento', '3 créditos · Plan de estudios 9210', 8),
+    ('Ingeniería de Productividad y Calidad', 'CBS00097', 'Pedagogía Constitucional', '1 crédito · Plan de estudios 9210', 8),
+    ('Ingeniería de Productividad y Calidad', 'CBS00102', 'Ética', '1 crédito · Plan de estudios 9210', 8),
+    ('Ingeniería de Productividad y Calidad', 'CDI00048', 'Inglés 6', '2 créditos · Plan de estudios 9210', 8),
+    ('Ingeniería de Productividad y Calidad', 'ADM00053', 'Ciencia de los Materiales', '3 créditos · Plan de estudios 9210', 9),
+    ('Ingeniería de Productividad y Calidad', 'ADM00175', 'Taller Máquinas y Herramientas', '3 créditos · Plan de estudios 9210', 9),
+    ('Ingeniería de Productividad y Calidad', 'ADM00934', 'Gestión Ambiental', '3 créditos · Plan de estudios 9210', 9),
+    ('Ingeniería de Productividad y Calidad', 'ADM00935', 'Diseño de Sistemas de Manufactura', '3 créditos · Plan de estudios 9210', 9),
+    ('Ingeniería de Productividad y Calidad', 'ADM00937', 'Mantenimiento Productivo Total', 'Optativa · 3 créditos · Plan de estudios 9210', 9),
+    ('Ingeniería de Productividad y Calidad', 'ADM00939', 'Herramientas de Planeación de la Producción', 'Optativa · 3 créditos · Plan de estudios 9210', 9),
+    ('Ingeniería de Productividad y Calidad', 'ADM00941', 'Sistemas de Seguridad y Salud Ocupacional', 'Optativa · 3 créditos · Plan de estudios 9210', 9),
+    ('Ingeniería de Productividad y Calidad', 'ADM00943', 'Logística de Abastecimiento', 'Optativa · 3 créditos · Plan de estudios 9210', 9),
+    ('Ingeniería de Productividad y Calidad', 'ADM00936', 'Gerencia de la Productividad', '3 créditos · Plan de estudios 9210', 10),
+    ('Ingeniería de Productividad y Calidad', 'ADM00938', 'Teoría de Restricciones', 'Optativa · 3 créditos · Plan de estudios 9210', 10),
+    ('Ingeniería de Productividad y Calidad', 'ADM00940', 'Técnicas de Programación y Control de la Producción', 'Optativa · 3 créditos · Plan de estudios 9210', 10),
+    ('Ingeniería de Productividad y Calidad', 'ADM00942', 'Sistema Integrado de Gestión', 'Optativa · 3 créditos · Plan de estudios 9210', 10),
+    ('Ingeniería de Productividad y Calidad', 'ADM00944', 'Logística de Distribución', 'Optativa · 3 créditos · Plan de estudios 9210', 10),
+    ('Ingeniería de Productividad y Calidad', 'ADM00945', 'Trabajo de Grado', '8 créditos · Plan de estudios 9210', 10),
+    ('Ingeniería Agropecuaria', 'CAG00557', 'Matemáticas', '3 créditos · Plan de estudios 8611', 1),
+    ('Ingeniería Agropecuaria', 'CAG00558', 'Geometría', '3 créditos · Plan de estudios 8611', 1),
+    ('Ingeniería Agropecuaria', 'CAG00559', 'Química', '3 créditos · Plan de estudios 8611', 1),
+    ('Ingeniería Agropecuaria', 'CAG00661', 'Introducción al Área Profesional', '3 créditos · Plan de estudios 8611', 1),
+    ('Ingeniería Agropecuaria', 'CBS00376', 'Lengua Materna', '2 créditos · Plan de estudios 8611', 1),
+    ('Ingeniería Agropecuaria', 'CBS00378', 'Humanidades 1', '2 créditos · Plan de estudios 8611', 1),
+    ('Ingeniería Agropecuaria', 'CAG00029', 'Biología General', '3 créditos · Plan de estudios 8611', 2),
+    ('Ingeniería Agropecuaria', 'CAG00662', 'Física del Movimiento', '3 créditos · Plan de estudios 8611', 2),
+    ('Ingeniería Agropecuaria', 'CAG00663', 'Química Orgánica', '3 créditos · Plan de estudios 8611', 2),
+    ('Ingeniería Agropecuaria', 'CAG00664', 'Sistemas de Información Geográfico Aplicado al Sector Agropecuario', '3 créditos · Plan de estudios 8611', 2),
+    ('Ingeniería Agropecuaria', 'CBS00103', 'Ética', '2 créditos · Plan de estudios 8611', 2),
+    ('Ingeniería Agropecuaria', 'CBS00379', 'Cálculo Diferencial', '3 créditos · Plan de estudios 8611', 2),
+    ('Ingeniería Agropecuaria', 'CAG00003', 'Bioquímica', '3 créditos · Plan de estudios 8611', 3),
+    ('Ingeniería Agropecuaria', 'CAG00017', 'Suelos 1', '3 créditos · Plan de estudios 8611', 3),
+    ('Ingeniería Agropecuaria', 'CAG00030', 'Microbiología', '3 créditos · Plan de estudios 8611', 3),
+    ('Ingeniería Agropecuaria', 'CAG00665', 'Botánica General y Fisiología Vegetal', '3 créditos · Plan de estudios 8611', 3),
+    ('Ingeniería Agropecuaria', 'CBS00098', 'Pedagogía Constitucional', '2 créditos · Plan de estudios 8611', 3),
+    ('Ingeniería Agropecuaria', 'CBS00382', 'Cálculo Integral', '3 créditos · Plan de estudios 8611', 3),
+    ('Ingeniería Agropecuaria', 'CAG00018', 'Suelos 2', '3 créditos · Plan de estudios 8611', 4),
+    ('Ingeniería Agropecuaria', 'CAG00047', 'Anatomía y Fisiología Animal', '3 créditos · Plan de estudios 8611', 4),
+    ('Ingeniería Agropecuaria', 'CAG00667', 'Propagación de Plantas', '3 créditos · Plan de estudios 8611', 4),
+    ('Ingeniería Agropecuaria', 'CAG00668', 'Hidrología y Climatología', '3 créditos · Plan de estudios 8611', 4),
+    ('Ingeniería Agropecuaria', 'CAG00669', 'Biometría', '3 créditos · Plan de estudios 8611', 4),
+    ('Ingeniería Agropecuaria', 'CAG00746', 'Biología Celular y Molecular', '2 créditos · Plan de estudios 8611', 4),
+    ('Ingeniería Agropecuaria', 'CAG00027', 'Nutrición Animal', '3 créditos · Plan de estudios 8611', 5),
+    ('Ingeniería Agropecuaria', 'CAG00073', 'Mecanización Rural', '3 créditos · Plan de estudios 8611', 5),
+    ('Ingeniería Agropecuaria', 'CAG00671', 'Sistemas Integrados de Gestión de la Producción I', '3 créditos · Plan de estudios 8611', 5),
+    ('Ingeniería Agropecuaria', 'CAG00673', 'Genética', '2 créditos · Plan de estudios 8611', 5),
+    ('Ingeniería Agropecuaria', 'CAG00747', 'Diseño Experimental', '3 créditos · Plan de estudios 8611', 5),
+    ('Ingeniería Agropecuaria', 'CAG00748', 'Agroecología', '3 créditos · Plan de estudios 8611', 5),
+    ('Ingeniería Agropecuaria', 'CAG00062', 'Salud Animal', '3 créditos · Plan de estudios 8611', 6),
+    ('Ingeniería Agropecuaria', 'CAG00674', 'Fisiología de Cultivos', '3 créditos · Plan de estudios 8611', 6),
+    ('Ingeniería Agropecuaria', 'CAG00675', 'Sistemas Integrados de Gestión de la Producción II', '3 créditos · Plan de estudios 8611', 6),
+    ('Ingeniería Agropecuaria', 'CAG00676', 'Riegos y Drenajes', '3 créditos · Plan de estudios 8611', 6),
+    ('Ingeniería Agropecuaria', 'CAG00677', 'Desarrollo Rural', '3 créditos · Plan de estudios 8611', 6),
+    ('Ingeniería Agropecuaria', 'CAG00678', 'Metodología de la Investigación', '3 créditos · Plan de estudios 8611', 6),
+    ('Ingeniería Agropecuaria', 'CAG00060', 'Fitopatología', '3 créditos · Plan de estudios 8611', 7),
+    ('Ingeniería Agropecuaria', 'CAG00063', 'Entomología', '3 créditos · Plan de estudios 8611', 7),
+    ('Ingeniería Agropecuaria', 'CAG00064', 'Reproducción Animal', '3 créditos · Plan de estudios 8611', 7),
+    ('Ingeniería Agropecuaria', 'CAG00679', 'Acuicultura', '3 créditos · Plan de estudios 8611', 7),
+    ('Ingeniería Agropecuaria', 'CAG00680', 'Agroindustria', '3 créditos · Plan de estudios 8611', 7),
+    ('Ingeniería Agropecuaria', 'EFD00231', 'Deporte,Arte y Recreación', '2 créditos · Plan de estudios 8611', 7),
+    ('Ingeniería Agropecuaria', 'CAG00057', 'Producción Agrícola 1', '3 créditos · Plan de estudios 8611', 8),
+    ('Ingeniería Agropecuaria', 'CAG00068', 'Mejoramiento Genético', '3 créditos · Plan de estudios 8611', 8),
+    ('Ingeniería Agropecuaria', 'CAG00681', 'Producción Pecuaria 1', '3 créditos · Plan de estudios 8611', 8),
+    ('Ingeniería Agropecuaria', 'CAG00682', 'Pasto y Ganado', '3 créditos · Plan de estudios 8611', 8),
+    ('Ingeniería Agropecuaria', 'CAG00056', 'Producción Agrícola 2', '3 créditos · Plan de estudios 8611', 9),
+    ('Ingeniería Agropecuaria', 'CAG00683', 'Producción Pecuaria 2', '3 créditos · Plan de estudios 8611', 9),
+    ('Ingeniería Agropecuaria', 'CAG00684', 'Formulación y Evaluación de Proyectos', '3 créditos · Plan de estudios 8611', 9),
+    ('Ingeniería Agropecuaria', 'CAG00751', 'Sistemas Integrados de Producción Agropecuaria', '3 créditos · Plan de estudios 8611', 9),
+    ('Ingeniería Agropecuaria', 'CAG00749', 'Trabajo de Grado o Semestre de Práctica', '15 créditos · Plan de estudios 8611', 10),
+    ('Ingeniería Informática', 'CBS00030', 'Lengua Materna', '2 créditos · Plan de estudios 8210', 1),
+    ('Ingeniería Informática', 'CBS00031', 'Humanidades 1 (Cultura Contemporánea)', '2 créditos · Plan de estudios 8210', 1),
+    ('Ingeniería Informática', 'CBS00379', 'Cálculo Diferencial', '3 créditos · Plan de estudios 8210', 1),
+    ('Ingeniería Informática', 'ING01178', 'Introducción al Área Profesional', '3 créditos · Plan de estudios 8210', 1),
+    ('Ingeniería Informática', 'ING01179', 'Algoritmos y Programación 1', '4 créditos · Plan de estudios 8210', 1),
+    ('Ingeniería Informática', 'ING01180', 'Matemáticas Discretas 1', '4 créditos · Plan de estudios 8210', 1),
+    ('Ingeniería Informática', 'CBS00079', 'Física del Movimiento', '4 créditos · Plan de estudios 8210', 2),
+    ('Ingeniería Informática', 'CBS00382', 'Cálculo Integral', '3 créditos · Plan de estudios 8210', 2),
+    ('Ingeniería Informática', 'CBS00414', 'Geometría Vectorial', '3 créditos · Plan de estudios 8210', 2),
+    ('Ingeniería Informática', 'EFD00533', 'Deporte, Arte y Recreación', '1 crédito · Plan de estudios 8210', 2),
+    ('Ingeniería Informática', 'ING01181', 'Algoritmos y Programación 2', '4 créditos · Plan de estudios 8210', 2),
+    ('Ingeniería Informática', 'ING01182', 'Matemáticas Discretas 2', '4 créditos · Plan de estudios 8210', 2),
+    ('Ingeniería Informática', 'CBS00014', 'Electricidad y Magnetismo', '4 créditos · Plan de estudios 8210', 3),
+    ('Ingeniería Informática', 'CBS00097', 'Pedagogía Constitucional', '1 crédito · Plan de estudios 8210', 3),
+    ('Ingeniería Informática', 'CBS00408', 'Álgebra Lineal', '3 créditos · Plan de estudios 8210', 3),
+    ('Ingeniería Informática', 'CBS00415', 'Cálculo de Varias Variables', '3 créditos · Plan de estudios 8210', 3),
+    ('Ingeniería Informática', 'ING01183', 'Algoritmos y Programación 3', '3 créditos · Plan de estudios 8210', 3),
+    ('Ingeniería Informática', 'ING01184', 'Taller de Lenguajes de Programación 1', '2 créditos · Plan de estudios 8210', 3),
+    ('Ingeniería Informática', 'ING01185', 'Semiótica Informática', '2 créditos · Plan de estudios 8210', 3),
+    ('Ingeniería Informática', 'CBS00412', 'Ecuaciones Diferenciales', '3 créditos · Plan de estudios 8210', 4),
+    ('Ingeniería Informática', 'ING00078', 'Electrónica Digital', '4 créditos · Plan de estudios 8210', 4),
+    ('Ingeniería Informática', 'ING01186', 'Algoritmos y Programación 4', '3 créditos · Plan de estudios 8210', 4),
+    ('Ingeniería Informática', 'ING01187', 'Análisis de Software', '4 créditos · Plan de estudios 8210', 4),
+    ('Ingeniería Informática', 'ING01188', 'Bases de Datos 1', '4 créditos · Plan de estudios 8210', 4),
+    ('Ingeniería Informática', 'ING01189', 'Taller de Lenguajes de Programación 2', '2 créditos · Plan de estudios 8210', 5),
+    ('Ingeniería Informática', 'ING01190', 'Diseño de Software', '4 créditos · Plan de estudios 8210', 5),
+    ('Ingeniería Informática', 'ING01191', 'Arquitectura de Hardware', '4 créditos · Plan de estudios 8210', 5),
+    ('Ingeniería Informática', 'ING01192', 'Teoría de Lenguajes y Compiladores', '4 créditos · Plan de estudios 8210', 5),
+    ('Ingeniería Informática', 'ING01193', 'Estadística Aplicada', '4 créditos · Plan de estudios 8210', 5),
+    ('Ingeniería Informática', 'ING01194', 'Proyecto de Construcción de Software', '2 créditos · Plan de estudios 8210', 6),
+    ('Ingeniería Informática', 'ING01195', 'Bases de Datos 2', '3 créditos · Plan de estudios 8210', 6),
+    ('Ingeniería Informática', 'ING01196', 'Sistemas Operativos', '4 créditos · Plan de estudios 8210', 6),
+    ('Ingeniería Informática', 'ING01197', 'Emprendimiento Empresarial TI', '2 créditos · Plan de estudios 8210', 6),
+    ('Ingeniería Informática', 'ING01198', 'Teoría de la Información', '3 créditos · Plan de estudios 8210', 6),
+    ('Ingeniería Informática', 'ING01199', 'Análisis Numérico', '4 créditos · Plan de estudios 8210', 6),
+    ('Ingeniería Informática', 'CAG00701', 'Ecología', '1 crédito · Plan de estudios 8210', 7),
+    ('Ingeniería Informática', 'ING01200', 'Inteligencia Artificial', '2 créditos · Plan de estudios 8210', 7),
+    ('Ingeniería Informática', 'ING01201', 'Pruebas y Gestión de la Configuración', '2 créditos · Plan de estudios 8210', 7),
+    ('Ingeniería Informática', 'ING01202', 'Redes de Comunicaciones', '4 créditos · Plan de estudios 8210', 7),
+    ('Ingeniería Informática', 'ING01203', 'Investigación de Operaciones', '4 créditos · Plan de estudios 8210', 7),
+    ('Ingeniería Informática', 'ING01204', 'Metodología de la Investigación', '2 créditos · Plan de estudios 8210', 7),
+    ('Ingeniería Informática', 'ING01205', 'Sistemas y Organizaciones', '2 créditos · Plan de estudios 8210', 7),
+    ('Ingeniería Informática', 'CBS00032', 'Humanidades 2 (Cultura Política)', '2 créditos · Plan de estudios 8210', 8),
+    ('Ingeniería Informática', 'ING01206', 'Programación Distribuida y Paralela', '2 créditos · Plan de estudios 8210', 8),
+    ('Ingeniería Informática', 'ING01207', 'Proyecto Integrador', '2 créditos · Plan de estudios 8210', 8),
+    ('Ingeniería Informática', 'ING01208', 'Formulación y Evaluación de Proyectos de TI', '3 créditos · Plan de estudios 8210', 8),
+    ('Ingeniería Informática', 'ING01209', 'Gestión de Redes y Servicios', '3 créditos · Plan de estudios 8210', 8),
+    ('Ingeniería Informática', 'ING01210', 'Modelos y Simulación', '3 créditos · Plan de estudios 8210', 8),
+    ('Ingeniería Informática', 'CBS00102', 'Ética', '1 crédito · Plan de estudios 8210', 9),
+    ('Ingeniería Informática', 'ING01211', 'Gestión de Proyectos de TI', '3 créditos · Plan de estudios 8210', 9),
+    ('Ingeniería Informática', 'ING01221', 'Trabajo de Grado', '7 créditos · Plan de estudios 8210', 10)
+) as m(carrera, codigo, nombre, descripcion, semestre)
+join facultades f on f.nombre = m.carrera
+join universidades u on u.id = f.universidad_id and u.sigla = 'PCJIC'
 on conflict (facultad_id, codigo) do nothing;
 
--- 8.4 Materias (Ciencias)
-insert into materias (facultad_id, codigo, nombre, descripcion, semestre)
-select f.id, m.codigo, m.nombre, m.descripcion, m.semestre
-from facultades f
-cross join (values
-    ('QUI-101', 'Química General',          'Estructura atómica, enlaces, estequiometría y soluciones.', 1),
-    ('EST-201', 'Probabilidad y Estadística', 'Probabilidad, variables aleatorias, distribuciones e inferencia.', 3)
-) as m(codigo, nombre, descripcion, semestre)
-where f.nombre = 'Facultad de Ciencias'
-on conflict (facultad_id, codigo) do nothing;
-
--- 8.5 Usuarios de prueba (1 por rol)
+-- 8.4 Usuarios de prueba (1 por rol)
 insert into usuarios (nombre, email, password_hash, rol, universidad_id)
 select v.nombre, v.email, '$2a$10$uECKDjQghFx3Z.M6QovVh.dH2WgBTEW0WErowoTlo0zEqVMlpD2xS', v.rol,
-       (select id from universidades where sigla = 'UNAL')
+       (select id from universidades where sigla = 'PCJIC')
 from (values
     ('Administrador Jefe', 'admin@bancoestudio.co',      'ROLE_ADMIN_JEFE'),
     ('Sofía Moderadora',   'moderador@bancoestudio.co',  'ROLE_SUB_ADMIN'),
     ('Carlos Asesor',      'asesor@bancoestudio.co',     'ROLE_ASESOR'),
     ('Ana Estudiante',     'estudiante@bancoestudio.co', 'ROLE_ESTUDIANTE')
 ) as v(nombre, email, rol)
-on conflict (email) do nothing;
+on conflict (email) do update
+    set universidad_id = excluded.universidad_id
+    where usuarios.universidad_id is null;
 
--- 8.6 Solicitud aprobada + perfil del asesor de prueba
+-- 8.5 Solicitud aprobada + perfil del asesor de prueba (Cálculo Diferencial y Álgebra Lineal de Ingeniería Informática)
 insert into solicitudes_asesor (usuario_id, descripcion, tarifa_hora, moneda, tipo_contacto, contacto,
                                 estado, revisado_por, revisado_at)
 select a.id,
-       'Ingeniero de Sistemas con 4 años como monitor de Cálculo y Álgebra Lineal en la UNAL.',
+       'Ingeniero Informático egresado del Politécnico JIC, monitor de Cálculo Diferencial y Álgebra Lineal durante 4 semestres.',
        35000, 'COP', 'WHATSAPP', '573001234567', 'APROBADA', j.id, now()
 from usuarios a, usuarios j
 where a.email = 'asesor@bancoestudio.co' and j.email = 'admin@bancoestudio.co'
@@ -281,14 +714,14 @@ insert into solicitud_asesor_materias (solicitud_id, materia_id)
 select s.id, m.id
 from solicitudes_asesor s
 join usuarios a on a.id = s.usuario_id and a.email = 'asesor@bancoestudio.co'
-join materias m on m.codigo in ('MAT-101', 'MAT-102')
-join facultades f on f.id = m.facultad_id
-join universidades u on u.id = f.universidad_id and u.sigla = 'UNAL'
+join materias m on m.codigo in ('CBS00379', 'CBS00408')
+join facultades f on f.id = m.facultad_id and f.nombre = 'Ingeniería Informática'
+join universidades u on u.id = f.universidad_id and u.sigla = 'PCJIC'
 on conflict do nothing;
 
 insert into perfiles_asesor (usuario_id, descripcion, tarifa_hora, moneda, tipo_contacto, contacto, activo)
 select a.id,
-       'Ingeniero de Sistemas con 4 años como monitor de Cálculo y Álgebra Lineal en la UNAL. Clases prácticas enfocadas en parciales.',
+       'Ingeniero Informático egresado del Politécnico JIC, monitor de Cálculo Diferencial y Álgebra Lineal durante 4 semestres. Clases prácticas enfocadas en parciales.',
        35000, 'COP', 'WHATSAPP', '573001234567', true
 from usuarios a
 where a.email = 'asesor@bancoestudio.co'
@@ -297,15 +730,15 @@ on conflict (usuario_id) do nothing;
 insert into perfil_asesor_materias (usuario_id, materia_id)
 select a.id, m.id
 from usuarios a
-join materias m on m.codigo in ('MAT-101', 'MAT-102')
-join facultades f on f.id = m.facultad_id
-join universidades u on u.id = f.universidad_id and u.sigla = 'UNAL'
+join materias m on m.codigo in ('CBS00379', 'CBS00408')
+join facultades f on f.id = m.facultad_id and f.nombre = 'Ingeniería Informática'
+join universidades u on u.id = f.universidad_id and u.sigla = 'PCJIC'
 where a.email = 'asesor@bancoestudio.co'
 on conflict do nothing;
 
--- 8.7 Material APROBADO de ejemplo con texto extraído (permite probar el Quiz IA de inmediato).
+-- 8.6 Material APROBADO de ejemplo con texto extraído (permite probar el Quiz IA de inmediato).
 --     Sube database/seed-files/calculo-limites-derivadas.pdf al bucket "materiales" en la ruta
---     seed/calculo-limites-derivadas.pdf para que también funcione su descarga (ver guía del Bloque 3).
+--     seed/calculo-limites-derivadas.pdf para que también funcione su descarga (ver guía del README).
 insert into materiales (materia_id, autor_id, titulo, descripcion, tipo, estado, storage_path, nombre_archivo,
                         content_type, tamano_bytes, tiene_texto, moderador_id, moderado_at)
 select m.id, e.id,
@@ -314,11 +747,11 @@ select m.id, e.id,
        'TALLERES', 'APROBADO', 'seed/calculo-limites-derivadas.pdf', 'calculo-limites-derivadas.pdf',
        'application/pdf', 2507, true, s.id, now()
 from materias m
-join facultades f on f.id = m.facultad_id
-join universidades u on u.id = f.universidad_id and u.sigla = 'UNAL'
+join facultades f on f.id = m.facultad_id and f.nombre = 'Ingeniería Informática'
+join universidades u on u.id = f.universidad_id and u.sigla = 'PCJIC'
 cross join usuarios e
 cross join usuarios s
-where m.codigo = 'MAT-101' and e.email = 'estudiante@bancoestudio.co' and s.email = 'moderador@bancoestudio.co'
+where m.codigo = 'CBS00379' and e.email = 'estudiante@bancoestudio.co' and s.email = 'moderador@bancoestudio.co'
 on conflict (storage_path) do nothing;
 
 insert into material_textos (material_id, contenido, caracteres)
@@ -341,5 +774,5 @@ where mt.storage_path = 'seed/calculo-limites-derivadas.pdf'
 on conflict (material_id) do nothing;
 
 -- Verificación rápida
--- select rol, email from usuarios order by id;
--- select u.sigla, f.nombre, m.codigo, m.nombre from materias m join facultades f on f.id = m.facultad_id join universidades u on u.id = f.universidad_id order by 1, 2, 3;
+-- select f.nombre as carrera, count(*) as materias from materias m join facultades f on f.id = m.facultad_id group by 1 order by 1;
+-- select f.nombre, m.semestre, m.codigo, m.nombre from materias m join facultades f on f.id = m.facultad_id order by 1, 2, 3;

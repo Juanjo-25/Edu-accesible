@@ -17,21 +17,24 @@ params:query {
 }
 
 script:post-response {
-  const calculo = (res.getBody() || []).find((m) => m.codigo === "MAT-101");
+  const calculo = (res.getBody() || []).find((m) => m.codigo === "CBS00379");
   if (calculo) {
     bru.setVar("materiaId", calculo.id);
   }
 }
 
 tests {
-  test("200: 'calculo' (sin tilde) encuentra 'Cálculo Diferencial'", function () {
+  test("200: 'calculo' (sin tilde) encuentra 'Cálculo Diferencial' de Ingeniería Informática", function () {
     expect(res.getStatus()).to.equal(200);
     expect(res.getBody().map((m) => m.nombre)).to.include("Cálculo Diferencial");
-    expect(res.getBody().every((m) => m.universidadSigla === "UNAL")).to.equal(true);
+    res.getBody().forEach((m) => {
+      expect(m.universidadSigla).to.equal("PCJIC");
+      expect(m.facultadNombre).to.equal("Ingeniería Informática");
+    });
   });
 }
 
 docs {
-  Universidad -> Facultad -> texto. Todos los parámetros son opcionales.
-  La búsqueda ignora mayúsculas y tildes. Guarda `materiaId` para el resto de la colección.
+  Universidad -> Carrera -> texto. Todos los parámetros son opcionales.
+  La búsqueda ignora mayúsculas y tildes. Guarda `materiaId` (CBS00379) para el resto de la colección.
 }

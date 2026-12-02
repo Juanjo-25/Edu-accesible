@@ -11,16 +11,17 @@ get {
 }
 
 script:post-response {
-  const unal = (res.getBody() || []).find((u) => u.sigla === "UNAL");
-  if (unal) {
-    bru.setVar("universidadId", unal.id);
+  const poli = (res.getBody() || []).find((u) => u.sigla === "PCJIC");
+  if (poli) {
+    bru.setVar("universidadId", poli.id);
   }
 }
 
 tests {
-  test("200 con universidades (destacadas primero)", function () {
+  test("200 e incluye el Politécnico Colombiano Jaime Isaza Cadavid", function () {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody()).to.be.an("array").that.is.not.empty;
-    expect(res.getBody()[0].destacada).to.equal(true);
+    const poli = res.getBody().find((u) => u.sigla === "PCJIC");
+    expect(poli.nombre).to.equal("Politécnico Colombiano Jaime Isaza Cadavid");
+    expect(poli.ciudad).to.equal("Medellín");
   });
 }

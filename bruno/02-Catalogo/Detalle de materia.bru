@@ -11,11 +11,14 @@ get {
 }
 
 tests {
-  test("200 con universidad, facultad y contadores", function () {
+  test("200 con universidad, carrera, semestre y contadores", function () {
     expect(res.getStatus()).to.equal(200);
     const body = res.getBody();
-    expect(body.codigo).to.equal("MAT-101");
-    expect(body.universidad.sigla).to.equal("UNAL");
+    expect(body.codigo).to.equal("CBS00379");
+    expect(body.nombre).to.equal("Cálculo Diferencial");
+    expect(body.semestre).to.equal(1);
+    expect(body.universidad.sigla).to.equal("PCJIC");
+    expect(body.facultad.nombre).to.equal("Ingeniería Informática");
     expect(body.totalMaterialesAprobados).to.be.a("number");
     expect(body.totalAsesores).to.be.a("number");
   });

@@ -1,0 +1,36 @@
+meta {
+  name: Crear materia con codigo repetido (409)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/admin/materias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "facultadId": {{facultadId}},
+    "codigo": "cbs00379",
+    "nombre": "Cálculo Diferencial",
+    "semestre": 1
+  }
+}
+
+tests {
+  test("409: el código ya existe en la carrera (se compara en mayúsculas)", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().mensaje).to.contain("CBS00379");
+  });
+}
+
+docs {
+  POST /api/admin/materias con `facultadId`, `codigo`, `nombre`, `descripcion` (opcional) y `semestre` (1-12).
+  El código se guarda en mayúsculas y es único dentro de cada carrera.
+}

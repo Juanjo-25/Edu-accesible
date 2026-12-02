@@ -1,0 +1,33 @@
+meta {
+  name: Crear carrera duplicada (409)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/admin/facultades
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "universidadId": {{universidadId}},
+    "nombre": "Ingeniería Informática"
+  }
+}
+
+tests {
+  test("409: el Politécnico ya tiene esa carrera", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}
+
+docs {
+  POST /api/admin/facultades crea una facultad o carrera (segundo nivel del catálogo).
+  Responde 201 con `{ id, universidadId, nombre }`; aquí se usa un nombre existente para no crear datos.
+}

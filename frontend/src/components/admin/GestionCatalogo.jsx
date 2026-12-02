@@ -179,11 +179,11 @@ export default function GestionCatalogo() {
               {opcionesUniversidad}
             </select>
           </Campo>
-          <Campo id="f-nombre" etiqueta="Nombre de la facultad" error={facultad.errores.nombre}>
+          <Campo id="f-nombre" etiqueta="Nombre de la facultad o carrera" error={facultad.errores.nombre}>
             <input
               id="f-nombre"
               className="input"
-              placeholder="Facultad de Ingeniería"
+              placeholder="Ej: Ingeniería Electrónica"
               value={facultad.valores.nombre}
               onChange={facultad.cambiar('nombre')}
             />
@@ -207,7 +207,7 @@ export default function GestionCatalogo() {
                 {opcionesUniversidad}
               </select>
             </Campo>
-            <Campo id="m-facultad" etiqueta="Facultad" error={materia.errores.facultadId}>
+            <Campo id="m-facultad" etiqueta="Facultad / Carrera" error={materia.errores.facultadId}>
               <select
                 id="m-facultad"
                 className="input"
@@ -215,7 +215,7 @@ export default function GestionCatalogo() {
                 disabled={!materia.valores.universidadId}
                 onChange={materia.cambiar('facultadId')}
               >
-                <option value="">{materia.valores.universidadId ? 'Selecciona una facultad' : 'Primero elige universidad'}</option>
+                <option value="">{materia.valores.universidadId ? 'Selecciona una carrera' : 'Primero elige universidad'}</option>
                 {(facultadesMateria ?? []).map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.nombre}
@@ -224,7 +224,7 @@ export default function GestionCatalogo() {
               </select>
             </Campo>
             <Campo id="m-codigo" etiqueta="Código" error={materia.errores.codigo}>
-              <input id="m-codigo" className="input uppercase" placeholder="MAT-201" value={materia.valores.codigo} onChange={materia.cambiar('codigo')} />
+              <input id="m-codigo" className="input uppercase" placeholder="ING01179" value={materia.valores.codigo} onChange={materia.cambiar('codigo')} />
             </Campo>
             <Campo id="m-nombre" etiqueta="Nombre" error={materia.errores.nombre}>
               <input id="m-nombre" className="input" placeholder="Cálculo Integral" value={materia.valores.nombre} onChange={materia.cambiar('nombre')} />

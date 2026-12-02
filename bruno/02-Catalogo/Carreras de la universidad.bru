@@ -1,0 +1,38 @@
+meta {
+  name: Carreras de la universidad
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/catalogo/universidades/{{universidadId}}/facultades
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const informatica = (res.getBody() || []).find((f) => f.nombre === "Ingeniería Informática");
+  if (informatica) {
+    bru.setVar("facultadId", informatica.id);
+  }
+}
+
+tests {
+  test("200 con las carreras de ingeniería del Politécnico", function () {
+    expect(res.getStatus()).to.equal(200);
+    const nombres = res.getBody().map((f) => f.nombre);
+    [
+      "Ingeniería Informática",
+      "Ingeniería Civil",
+      "Ingeniería en Ciencia de Datos",
+      "Ingeniería en Automatización y Control",
+      "Ingeniería en Seguridad y Salud en el Trabajo",
+      "Ingeniería de Productividad y Calidad",
+      "Ingeniería Agropecuaria",
+    ].forEach((carrera) => expect(nombres).to.include(carrera));
+  });
+}
+
+docs {
+  El segundo nivel del catálogo ("Facultad / Carrera") contiene las carreras. Guarda `facultadId` de Ingeniería Informática.
+}
