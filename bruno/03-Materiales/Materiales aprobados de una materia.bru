@@ -1,0 +1,29 @@
+meta {
+  name: Materiales aprobados de una materia
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/materiales?tipo=TALLERES
+  body: none
+  auth: none
+}
+
+params:query {
+  tipo: TALLERES
+}
+
+tests {
+  test("200 y solo materiales APROBADOS del tipo pedido", function () {
+    expect(res.getStatus()).to.equal(200);
+    res.getBody().forEach((m) => {
+      expect(m.estado).to.equal("APROBADO");
+      expect(m.tipo).to.equal("TALLERES");
+    });
+  });
+}
+
+docs {
+  Público. `tipo` es opcional: TALLERES, EXAMENES, PARCIALES, LIBROS o FORMULAS.
+}

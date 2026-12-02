@@ -1,0 +1,20 @@
+meta {
+  name: Material aprobado ya es publico
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/materiales
+  body: none
+  auth: none
+}
+
+tests {
+  test("El aprobado aparece y el rechazado no", function () {
+    expect(res.getStatus()).to.equal(200);
+    const ids = res.getBody().map((m) => m.id);
+    expect(ids).to.include(bru.getVar("materialId"));
+    expect(ids).to.not.include(bru.getVar("materialIdRechazo"));
+  });
+}

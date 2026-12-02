@@ -1,0 +1,25 @@
+meta {
+  name: Estadisticas de la plataforma
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/estadisticas
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 con métricas en tiempo real", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    ["totalMateriales", "totalMaterias", "totalAsesores", "totalUniversidades", "totalUsuarios"].forEach((campo) => {
+      expect(body[campo]).to.be.a("number");
+    });
+  });
+}
+
+docs {
+  Público. Alimenta las métricas de la Home (materiales aprobados, materias, asesores, universidades).
+}

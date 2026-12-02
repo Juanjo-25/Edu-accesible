@@ -1,0 +1,27 @@
+meta {
+  name: Aprobar postulacion de asesor
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/solicitudes-asesor/{{solicitudId}}/aprobar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+tests {
+  test("200: solicitud APROBADA", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().estado).to.equal("APROBADA");
+  });
+}
+
+docs {
+  Operación atómica: la solicitud pasa a APROBADA, el usuario a ROLE_ASESOR y se crea su perfil público.
+  Para rechazar usa PATCH /api/admin/solicitudes-asesor/{id}/rechazar con {"motivo": "..."}.
+}

@@ -1,0 +1,43 @@
+meta {
+  name: Subir material (queda PENDIENTE)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/materiales
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+body:multipart-form {
+  archivo: @file(archivos/taller-ejemplo.pdf)
+  titulo: Taller subido desde Bruno
+  descripcion: Límites y derivadas - aporte de prueba
+  tipo: TALLERES
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("materialId", res.getBody().id);
+  }
+}
+
+tests {
+  test("201: el aporte entra PENDIENTE y con texto extraído (PDFBox)", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().estado).to.equal("PENDIENTE");
+    expect(res.getBody().tieneTexto).to.equal(true);
+    expect(res.getBody().contentType).to.equal("application/pdf");
+  });
+}
+
+docs {
+  multipart/form-data con los campos `archivo`, `titulo`, `tipo` y `descripcion` (opcional).
+  El backend valida la firma real del PDF, extrae su texto y lo sube a Supabase Storage.
+  Guarda `materialId` para la carpeta de moderación.
+}

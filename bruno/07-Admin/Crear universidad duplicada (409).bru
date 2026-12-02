@@ -1,0 +1,29 @@
+meta {
+  name: Crear universidad duplicada (409)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/admin/universidades
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "nombre": "Otra universidad cualquiera",
+    "sigla": "UNAL",
+    "ciudad": "Bogotá"
+  }
+}
+
+tests {
+  test("409: la sigla ya existe", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

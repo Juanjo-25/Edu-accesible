@@ -1,0 +1,22 @@
+meta {
+  name: Aprobar dos veces (400)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/moderacion/materiales/{{materialId}}/aprobar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenSubAdmin}}
+}
+
+tests {
+  test("400: un material ya moderado no cambia de estado", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().mensaje).to.contain("ya fue moderado");
+  });
+}

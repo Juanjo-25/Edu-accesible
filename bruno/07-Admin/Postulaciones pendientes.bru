@@ -1,0 +1,30 @@
+meta {
+  name: Postulaciones pendientes
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/admin/solicitudes-asesor?estado=PENDIENTE
+  body: none
+  auth: bearer
+}
+
+params:query {
+  estado: PENDIENTE
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+tests {
+  test("200 e incluye la postulación del estudiante nuevo", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().map((s) => s.id)).to.include(bru.getVar("solicitudId"));
+  });
+}
+
+docs {
+  `estado`: PENDIENTE (por defecto), APROBADA o RECHAZADA.
+}

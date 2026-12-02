@@ -1,0 +1,27 @@
+meta {
+  name: Asesores de una materia
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/asesores
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 con tarifa por hora y enlace de contacto", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+    res.getBody().forEach((a) => {
+      expect(a.tarifaHora).to.be.above(0);
+      expect(["COP", "USD"]).to.include(a.moneda);
+      expect(a.enlaceContacto).to.be.a("string");
+    });
+  });
+}
+
+docs {
+  Público. `enlaceContacto` ya viene listo: https://wa.me/57..., mailto:... o la URL del calendario.
+}

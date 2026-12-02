@@ -1,0 +1,21 @@
+meta {
+  name: Estudiante no edita perfil de asesor (403)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/asesores/perfil
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+tests {
+  test("403 para ESTUDIANTE", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

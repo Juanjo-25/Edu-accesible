@@ -1,0 +1,32 @@
+meta {
+  name: Bandeja de pendientes (Sub-Admin)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/moderacion/materiales?estado=PENDIENTE
+  body: none
+  auth: bearer
+}
+
+params:query {
+  estado: PENDIENTE
+}
+
+auth:bearer {
+  token: {{tokenSubAdmin}}
+}
+
+tests {
+  test("200 con los aportes recién subidos", function () {
+    expect(res.getStatus()).to.equal(200);
+    const ids = res.getBody().map((m) => m.id);
+    expect(ids).to.include(bru.getVar("materialId"));
+    res.getBody().forEach((m) => expect(m.estado).to.equal("PENDIENTE"));
+  });
+}
+
+docs {
+  `estado` puede ser PENDIENTE (por defecto), APROBADO o RECHAZADO.
+}

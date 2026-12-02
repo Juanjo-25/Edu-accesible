@@ -1,0 +1,22 @@
+# Java / Maven
+backend/target/
+backend/uploads/
+*.class
+*.log
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+
+# Variables de entorno (nunca subir secretos)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# IDEs y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store

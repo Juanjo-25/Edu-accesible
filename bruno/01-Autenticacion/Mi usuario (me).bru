@@ -1,0 +1,26 @@
+meta {
+  name: Mi usuario (me)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+tests {
+  test("200 con el usuario del token", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().email).to.equal(bru.getVar("emailNuevo"));
+  });
+}
+
+docs {
+  Devuelve el usuario autenticado con su rol ACTUAL (el backend lo lee de la base de datos en cada petición).
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Postulacion duplicada (409)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/asesores/solicitudes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+body:json {
+  {
+    "descripcion": "Intento duplicado de postulación mientras la anterior sigue pendiente.",
+    "tarifaHora": 40000,
+    "moneda": "COP",
+    "tipoContacto": "EMAIL",
+    "contacto": "monitor@test.co",
+    "materiaIds": [{{materiaId}}]
+  }
+}
+
+tests {
+  test("409: ya existe una solicitud pendiente", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

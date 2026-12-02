@@ -1,0 +1,21 @@
+meta {
+  name: Estudiante no puede moderar (403)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/moderacion/materiales
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+tests {
+  test("403 para ESTUDIANTE", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

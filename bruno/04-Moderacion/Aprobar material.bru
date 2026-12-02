@@ -1,0 +1,23 @@
+meta {
+  name: Aprobar material
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/moderacion/materiales/{{materialId}}/aprobar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenSubAdmin}}
+}
+
+tests {
+  test("200: pasa a APROBADO y queda público", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().estado).to.equal("APROBADO");
+    expect(res.getBody().moderadoEn).to.be.a("string");
+  });
+}

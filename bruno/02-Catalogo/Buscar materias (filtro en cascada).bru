@@ -1,0 +1,37 @@
+meta {
+  name: Buscar materias (filtro en cascada)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/catalogo/materias?universidadId={{universidadId}}&facultadId={{facultadId}}&q=calculo
+  body: none
+  auth: none
+}
+
+params:query {
+  universidadId: {{universidadId}}
+  facultadId: {{facultadId}}
+  q: calculo
+}
+
+script:post-response {
+  const calculo = (res.getBody() || []).find((m) => m.codigo === "MAT-101");
+  if (calculo) {
+    bru.setVar("materiaId", calculo.id);
+  }
+}
+
+tests {
+  test("200: 'calculo' (sin tilde) encuentra 'Cálculo Diferencial'", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().map((m) => m.nombre)).to.include("Cálculo Diferencial");
+    expect(res.getBody().every((m) => m.universidadSigla === "UNAL")).to.equal(true);
+  });
+}
+
+docs {
+  Universidad -> Facultad -> texto. Todos los parámetros son opcionales.
+  La búsqueda ignora mayúsculas y tildes. Guarda `materiaId` para el resto de la colección.
+}

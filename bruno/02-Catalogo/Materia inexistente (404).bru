@@ -1,0 +1,18 @@
+meta {
+  name: Materia inexistente (404)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/catalogo/materias/999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("404 con mensaje", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().mensaje).to.contain("no existe");
+  });
+}

@@ -1,0 +1,30 @@
+meta {
+  name: Buscar usuarios
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/admin/usuarios?q=sofia
+  body: none
+  auth: bearer
+}
+
+params:query {
+  q: sofia
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+tests {
+  test("200: 'sofia' (sin tilde) encuentra a 'Sofía Moderadora'", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().map((u) => u.email)).to.include("moderador@bancoestudio.co");
+  });
+}
+
+docs {
+  Parámetros opcionales: `q` (nombre o correo) y `rol` (ROLE_ESTUDIANTE, ROLE_ASESOR, ROLE_SUB_ADMIN, ROLE_ADMIN_JEFE).
+}

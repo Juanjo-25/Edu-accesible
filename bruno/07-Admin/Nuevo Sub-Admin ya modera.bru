@@ -1,0 +1,21 @@
+meta {
+  name: Nuevo Sub-Admin ya modera
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/moderacion/materiales
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+tests {
+  test("200: el cambio de rol aplica de inmediato", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

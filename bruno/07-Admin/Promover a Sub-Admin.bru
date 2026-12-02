@@ -1,0 +1,22 @@
+meta {
+  name: Promover a Sub-Admin
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/usuarios/{{usuarioNuevoId}}/promover-subadmin
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+tests {
+  test("200 con rol SUB_ADMIN", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().rol).to.equal("ROLE_SUB_ADMIN");
+  });
+}

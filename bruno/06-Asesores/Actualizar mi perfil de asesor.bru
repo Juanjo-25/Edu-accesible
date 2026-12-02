@@ -1,0 +1,39 @@
+meta {
+  name: Actualizar mi perfil de asesor
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/asesores/perfil
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAsesor}}
+}
+
+body:json {
+  {
+    "descripcion": "Ingeniero de Sistemas con 4 años como monitor de Cálculo y Álgebra Lineal en la UNAL. Clases prácticas enfocadas en parciales.",
+    "tarifaHora": 35000,
+    "moneda": "COP",
+    "tipoContacto": "WHATSAPP",
+    "contacto": "573001234567",
+    "materiaIds": {{materiasAsesor}},
+    "activo": true
+  }
+}
+
+tests {
+  test("200 con los datos actualizados", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().tarifaHora).to.equal(35000);
+    expect(res.getBody().enlaceContacto).to.equal("https://wa.me/573001234567");
+  });
+}
+
+docs {
+  `activo: false` oculta temporalmente al asesor de las materias sin perder su perfil.
+}

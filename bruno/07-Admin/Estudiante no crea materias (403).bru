@@ -1,0 +1,29 @@
+meta {
+  name: Estudiante no crea materias (403)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/admin/materias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenEstudiante}}
+}
+
+body:json {
+  {
+    "facultadId": {{nuevaFacultadId}},
+    "codigo": "X-1",
+    "nombre": "No permitido"
+  }
+}
+
+tests {
+  test("403 para un rol distinto de ADMIN_JEFE", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

@@ -1,0 +1,32 @@
+meta {
+  name: URL de descarga (autor)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/materiales/{{materialId}}/descarga?vista=false
+  body: none
+  auth: bearer
+}
+
+params:query {
+  vista: false
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+tests {
+  test("200 con URL firmada temporal", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().url).to.be.a("string");
+    expect(res.getBody().expiraEn).to.be.a("string");
+  });
+}
+
+docs {
+  El autor puede descargar su propio aporte aunque siga PENDIENTE.
+  `vista=true` devuelve una URL para previsualizar en el navegador (sin forzar descarga).
+}

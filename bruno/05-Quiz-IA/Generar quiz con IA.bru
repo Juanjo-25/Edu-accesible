@@ -1,0 +1,48 @@
+meta {
+  name: Generar quiz con IA
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/quiz
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenEstudiante}}
+}
+
+body:json {
+  {
+    "cantidadPreguntas": 5,
+    "dificultad": "MEDIA"
+  }
+}
+
+settings {
+  timeout: 120000
+}
+
+tests {
+  test("200 con preguntas de opción múltiple bien formadas", function () {
+    expect(res.getStatus()).to.equal(200);
+    const quiz = res.getBody();
+    expect(quiz.proveedor).to.be.a("string");
+    expect(quiz.preguntas).to.be.an("array").that.is.not.empty;
+    expect(quiz.preguntas.length).to.be.at.most(5);
+    quiz.preguntas.forEach((p) => {
+      expect(p.enunciado).to.be.a("string");
+      expect(p.opciones.length).to.be.at.least(2);
+      expect(p.indiceCorrecto).to.be.within(0, p.opciones.length - 1);
+      expect(p.explicacion).to.be.a("string");
+    });
+  });
+}
+
+docs {
+  `cantidadPreguntas`: 3 a 15. `dificultad`: FACIL, MEDIA o DIFICIL.
+  La respuesta incluye `indiceCorrecto` y `explicacion` para que el frontend califique y dé retroalimentación.
+  Con un modelo real puede tardar 10-60 s.
+}

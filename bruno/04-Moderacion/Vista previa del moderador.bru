@@ -1,0 +1,26 @@
+meta {
+  name: Vista previa del moderador
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/materiales/{{materialId}}/descarga?vista=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  vista: true
+}
+
+auth:bearer {
+  token: {{tokenSubAdmin}}
+}
+
+tests {
+  test("200: el moderador puede ver materiales PENDIENTES", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().url).to.be.a("string");
+  });
+}

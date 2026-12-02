@@ -1,0 +1,24 @@
+meta {
+  name: Quiz sin iniciar sesion (401)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/quiz
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cantidadPreguntas": 5,
+    "dificultad": "MEDIA"
+  }
+}
+
+tests {
+  test("401: generar quizzes requiere cuenta", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

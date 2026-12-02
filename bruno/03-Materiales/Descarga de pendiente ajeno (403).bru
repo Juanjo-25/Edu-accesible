@@ -1,0 +1,21 @@
+meta {
+  name: Descarga de pendiente ajeno (403)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/materiales/{{materialId}}/descarga
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenEstudiante}}
+}
+
+tests {
+  test("403: un material PENDIENTE solo lo ven su autor y los moderadores", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

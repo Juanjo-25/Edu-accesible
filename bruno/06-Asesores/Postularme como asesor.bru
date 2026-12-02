@@ -1,0 +1,46 @@
+meta {
+  name: Postularme como asesor
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/asesores/solicitudes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+body:json {
+  {
+    "descripcion": "Estudiante de último semestre, monitor de Cálculo Diferencial durante dos años con promedio 4.6.",
+    "tarifaHora": 40000,
+    "moneda": "COP",
+    "tipoContacto": "WHATSAPP",
+    "contacto": "+57 310 555 1234",
+    "materiaIds": [{{materiaId}}]
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("solicitudId", res.getBody().id);
+  }
+}
+
+tests {
+  test("201 PENDIENTE y el WhatsApp queda normalizado", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().estado).to.equal("PENDIENTE");
+    expect(res.getBody().contacto).to.equal("573105551234");
+    expect(res.getBody().materias[0].id).to.equal(bru.getVar("materiaId"));
+  });
+}
+
+docs {
+  Solo un ESTUDIANTE puede postularse y solo puede tener una solicitud PENDIENTE a la vez.
+  `tipoContacto`: WHATSAPP (con indicativo), EMAIL o CALENDARIO (URL https).
+}

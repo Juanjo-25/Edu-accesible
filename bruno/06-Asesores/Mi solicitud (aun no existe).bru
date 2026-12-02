@@ -1,0 +1,21 @@
+meta {
+  name: Mi solicitud (aun no existe)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/asesores/solicitudes/mia
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+tests {
+  test("204: el estudiante nuevo nunca se ha postulado", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

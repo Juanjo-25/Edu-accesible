@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Banco de Estudio API",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

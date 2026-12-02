@@ -1,0 +1,35 @@
+meta {
+  name: Login Asesor
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{emailAsesor}}",
+    "password": "{{passwordSemilla}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setEnvVar("tokenAsesor", res.getBody().token);
+  }
+}
+
+tests {
+  test("200 con JWT y rol ASESOR", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().usuario.rol).to.equal("ROLE_ASESOR");
+  });
+}
+
+docs {
+  Inicia sesión como **ASESOR** y guarda el token en `tokenAsesor`.
+}

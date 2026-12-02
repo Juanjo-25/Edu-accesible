@@ -1,0 +1,26 @@
+meta {
+  name: Detalle de materia
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/catalogo/materias/{{materiaId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 con universidad, facultad y contadores", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.codigo).to.equal("MAT-101");
+    expect(body.universidad.sigla).to.equal("UNAL");
+    expect(body.totalMaterialesAprobados).to.be.a("number");
+    expect(body.totalAsesores).to.be.a("number");
+  });
+}
+
+docs {
+  Cabecera de la vista /asignaturas/:id.
+}

@@ -1,0 +1,24 @@
+docs {
+  # Banco de Estudio Universitario · API REST
+
+  Colección completa para probar el backend Java (Spring Boot 3.3 + JWT).
+
+  ## Cómo usarla
+  1. Selecciona el entorno **Local** (o **Produccion**) arriba a la derecha.
+  2. Ejecuta la carpeta **01-Autenticacion**: cada login guarda su JWT automáticamente
+     en `tokenAdmin`, `tokenSubAdmin`, `tokenAsesor`, `tokenEstudiante` y `tokenNuevo`.
+  3. Ejecuta las demás carpetas en orden (02 → 07). Los scripts capturan los IDs que
+     necesitan las siguientes peticiones (`materiaId`, `materialId`, `solicitudId`...).
+  4. O corre todo de una vez: clic derecho sobre la colección → **Run** (Runner).
+
+  ## Usuarios semilla (contraseña `Password123!`)
+  | Rol | Correo |
+  |-----|--------|
+  | ADMIN_JEFE | admin@bancoestudio.co |
+  | SUB_ADMIN | moderador@bancoestudio.co |
+  | ASESOR | asesor@bancoestudio.co |
+  | ESTUDIANTE | estudiante@bancoestudio.co |
+
+  La colección también registra un estudiante nuevo en cada ejecución (correo aleatorio),
+  por lo que puede correrse muchas veces sin conflictos.
+}

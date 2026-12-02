@@ -1,0 +1,33 @@
+meta {
+  name: Crear materia
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/admin/materias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "facultadId": {{nuevaFacultadId}},
+    "codigo": "art-101",
+    "nombre": "Historia del Arte",
+    "descripcion": "Del arte antiguo al contemporáneo.",
+    "semestre": 1
+  }
+}
+
+tests {
+  test("201 y el código se normaliza a mayúsculas", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().codigo).to.equal("ART-101");
+    expect(res.getBody().facultadId).to.equal(bru.getVar("nuevaFacultadId"));
+  });
+}

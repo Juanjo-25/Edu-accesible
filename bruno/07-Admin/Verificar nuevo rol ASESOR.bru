@@ -1,0 +1,22 @@
+meta {
+  name: Verificar nuevo rol ASESOR
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+tests {
+  test("El mismo token ya refleja ROLE_ASESOR (sin volver a iniciar sesión)", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().rol).to.equal("ROLE_ASESOR");
+  });
+}

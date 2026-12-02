@@ -1,0 +1,45 @@
+meta {
+  name: Registro nuevo estudiante
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/auth/registro
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Estudiante Bruno",
+    "email": "{{emailNuevo}}",
+    "password": "Bruno2025x",
+    "universidadId": null
+  }
+}
+
+script:pre-request {
+  // Correo único en cada ejecución para poder correr la colección muchas veces.
+  bru.setVar("emailNuevo", `estudiante.bruno.${Date.now()}@test.co`);
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setEnvVar("tokenNuevo", res.getBody().token);
+    bru.setVar("usuarioNuevoId", res.getBody().usuario.id);
+  }
+}
+
+tests {
+  test("201: todo registro nace como ESTUDIANTE", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().usuario.rol).to.equal("ROLE_ESTUDIANTE");
+    expect(res.getBody().token).to.be.a("string");
+  });
+}
+
+docs {
+  Registra un estudiante con correo aleatorio. Guarda `tokenNuevo` (entorno) y `usuarioNuevoId` (runtime).
+  Este usuario se usa después para subir aportes, postularse como asesor y probar la promoción a Sub-Admin.
+}

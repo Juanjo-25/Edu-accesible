@@ -1,0 +1,21 @@
+meta {
+  name: Sub-Admin no entra a admin (403)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/admin/solicitudes-asesor
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenSubAdmin}}
+}
+
+tests {
+  test("403: /api/admin es exclusivo del ADMIN_JEFE", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

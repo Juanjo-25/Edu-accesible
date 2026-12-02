@@ -1,0 +1,26 @@
+meta {
+  name: Revocar Sub-Admin
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/usuarios/{{usuarioNuevoId}}/revocar-subadmin
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+tests {
+  test("200: vuelve a ASESOR porque tiene perfil de tutoría", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().rol).to.equal("ROLE_ASESOR");
+  });
+}
+
+docs {
+  Si el usuario no tuviera perfil de asesor, volvería a ROLE_ESTUDIANTE.
+}

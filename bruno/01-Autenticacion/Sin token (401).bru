@@ -1,0 +1,17 @@
+meta {
+  name: Sin token (401)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("401 sin Authorization", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

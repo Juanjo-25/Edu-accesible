@@ -1,0 +1,37 @@
+meta {
+  name: Login Estudiante
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{emailEstudiante}}",
+    "password": "{{passwordSemilla}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setEnvVar("tokenEstudiante", res.getBody().token);
+  }
+}
+
+tests {
+  test("200 con JWT", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().token).to.be.a("string");
+    // En la semilla es ESTUDIANTE; será ASESOR si ya aprobaste su postulación desde /admin.
+    expect(["ROLE_ESTUDIANTE", "ROLE_ASESOR"]).to.include(res.getBody().usuario.rol);
+  });
+}
+
+docs {
+  Inicia sesión como **ESTUDIANTE** semilla y guarda el token en `tokenEstudiante`.
+}

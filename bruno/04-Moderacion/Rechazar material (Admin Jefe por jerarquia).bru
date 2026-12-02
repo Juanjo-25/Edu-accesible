@@ -1,0 +1,33 @@
+meta {
+  name: Rechazar material (Admin Jefe por jerarquia)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/moderacion/materiales/{{materialIdRechazo}}/rechazar
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "motivo": "Archivo duplicado (prueba desde Bruno)"
+  }
+}
+
+tests {
+  test("200: RECHAZADO con motivo; el ADMIN_JEFE hereda permisos de SUB_ADMIN", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().estado).to.equal("RECHAZADO");
+    expect(res.getBody().motivoRechazo).to.equal("Archivo duplicado (prueba desde Bruno)");
+  });
+}
+
+docs {
+  El cuerpo es opcional; `motivo` admite hasta 500 caracteres y lo ve el autor en su perfil.
+}

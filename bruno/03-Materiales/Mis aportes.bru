@@ -1,0 +1,24 @@
+meta {
+  name: Mis aportes
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/materiales/mis-aportes
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+tests {
+  test("200 con los aportes del usuario y su estado", function () {
+    expect(res.getStatus()).to.equal(200);
+    const ids = res.getBody().map((m) => m.id);
+    expect(ids).to.include(bru.getVar("materialId"));
+    expect(ids).to.include(bru.getVar("materialIdRechazo"));
+  });
+}

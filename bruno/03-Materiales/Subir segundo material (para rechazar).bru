@@ -1,0 +1,34 @@
+meta {
+  name: Subir segundo material (para rechazar)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/materias/{{materiaId}}/materiales
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNuevo}}
+}
+
+body:multipart-form {
+  archivo: @file(archivos/taller-ejemplo.pdf)
+  titulo: Examen duplicado (prueba de rechazo)
+  tipo: EXAMENES
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("materialIdRechazo", res.getBody().id);
+  }
+}
+
+tests {
+  test("201 PENDIENTE", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().estado).to.equal("PENDIENTE");
+  });
+}
