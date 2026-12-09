@@ -31,6 +31,14 @@ export function formatTarifa(monto, moneda) {
   }).format(valor)
 }
 
+const promedio = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+/** Promedio de estrellas con un decimal: 4.5 -> "4,5". */
+export function formatPromedio(valor) {
+  if (valor === null || valor === undefined || Number.isNaN(Number(valor))) return ''
+  return promedio.format(Number(valor))
+}
+
 export function formatNumero(valor) {
   return new Intl.NumberFormat('es-CO').format(valor ?? 0)
 }

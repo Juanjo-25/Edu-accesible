@@ -53,6 +53,18 @@ public class PerfilAsesorEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "cv_storage_path", length = 500)
+    private String cvStoragePath;
+
+    @Column(name = "cv_nombre_archivo", length = 255)
+    private String cvNombreArchivo;
+
+    @Column(name = "cv_tamano_bytes")
+    private Long cvTamanoBytes;
+
+    @Column(name = "cv_updated_at")
+    private Instant cvUpdatedAt;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "perfil_asesor_materias", joinColumns = @JoinColumn(name = "usuario_id"))
     @Column(name = "materia_id", nullable = false)
@@ -128,6 +140,38 @@ public class PerfilAsesorEntity {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getCvStoragePath() {
+        return cvStoragePath;
+    }
+
+    public void setCvStoragePath(String cvStoragePath) {
+        this.cvStoragePath = cvStoragePath;
+    }
+
+    public String getCvNombreArchivo() {
+        return cvNombreArchivo;
+    }
+
+    public void setCvNombreArchivo(String cvNombreArchivo) {
+        this.cvNombreArchivo = cvNombreArchivo;
+    }
+
+    public Long getCvTamanoBytes() {
+        return cvTamanoBytes;
+    }
+
+    public void setCvTamanoBytes(Long cvTamanoBytes) {
+        this.cvTamanoBytes = cvTamanoBytes;
+    }
+
+    public Instant getCvUpdatedAt() {
+        return cvUpdatedAt;
+    }
+
+    public void setCvUpdatedAt(Instant cvUpdatedAt) {
+        this.cvUpdatedAt = cvUpdatedAt;
     }
 
     public Set<Long> getMateriaIds() {

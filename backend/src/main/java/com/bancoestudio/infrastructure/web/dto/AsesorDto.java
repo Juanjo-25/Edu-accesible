@@ -1,6 +1,7 @@
 package com.bancoestudio.infrastructure.web.dto;
 
 import com.bancoestudio.domain.model.AsesorDisponible;
+import com.bancoestudio.domain.model.CvAsesor;
 import com.bancoestudio.domain.model.EstadoSolicitud;
 import com.bancoestudio.domain.model.Moneda;
 import com.bancoestudio.domain.model.PerfilAsesor;
@@ -62,13 +63,27 @@ public final class AsesorDto {
             String enlaceContacto,
             boolean activo,
             List<MateriaResponse> materias,
-            Instant actualizadoEn
+            Instant actualizadoEn,
+            /** null si el asesor aún no ha publicado su hoja de vida. */
+            CvResponse cv,
+            /** null si aún no tiene reseñas. */
+            Double calificacionPromedio,
+            long totalCalificaciones
     ) {
         public static AsesorResponse from(AsesorDisponible a) {
             PerfilAsesor p = a.perfil();
             return new AsesorResponse(p.getUsuarioId(), a.nombre(), p.getDescripcion(), p.getTarifa().montoPorHora(),
                     p.getTarifa().moneda(), p.getContacto().tipo(), p.getContacto().valor(), p.getContacto().enlace(),
-                    p.isActivo(), a.materias().stream().map(MateriaResponse::from).toList(), p.getActualizadoEn());
+                    p.isActivo(), a.materias().stream().map(MateriaResponse::from).toList(), p.getActualizadoEn(),
+                    p.getCv().map(CvResponse::from).orElse(null),
+                    a.calificaciones().promedio(), a.calificaciones().total());
+        }
+    }
+
+    /** Datos públicos de la hoja de vida; la ruta interna del almacenamiento nunca sale del backend. */
+    public record CvResponse(String nombreArchivo, long tamanoBytes, Instant actualizadoEn) {
+        public static CvResponse from(CvAsesor cv) {
+            return new CvResponse(cv.nombreArchivo(), cv.tamanoBytes(), cv.actualizadoEn());
         }
     }
 

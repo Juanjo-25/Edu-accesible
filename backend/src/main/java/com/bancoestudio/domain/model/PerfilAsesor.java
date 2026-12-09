@@ -5,6 +5,7 @@ import com.bancoestudio.domain.exception.ReglaNegocioException;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -20,9 +21,10 @@ public class PerfilAsesor {
     private boolean activo;
     private final Instant creadoEn;
     private Instant actualizadoEn;
+    private CvAsesor cv;
 
     public PerfilAsesor(Long usuarioId, String descripcion, Tarifa tarifa, Contacto contacto, Set<Long> materiaIds,
-                        boolean activo, Instant creadoEn, Instant actualizadoEn) {
+                        boolean activo, Instant creadoEn, Instant actualizadoEn, CvAsesor cv) {
         this.usuarioId = usuarioId;
         this.descripcion = descripcion;
         this.tarifa = tarifa;
@@ -31,6 +33,7 @@ public class PerfilAsesor {
         this.activo = activo;
         this.creadoEn = creadoEn;
         this.actualizadoEn = actualizadoEn;
+        this.cv = cv;
     }
 
     /** Al aprobar la postulación, el perfil se crea con los datos que envió el estudiante. */
@@ -40,7 +43,7 @@ public class PerfilAsesor {
         }
         Instant ahora = Instant.now();
         return new PerfilAsesor(solicitud.getUsuarioId(), solicitud.getDescripcion(), solicitud.getTarifa(),
-                solicitud.getContacto(), solicitud.getMateriaIds(), true, ahora, ahora);
+                solicitud.getContacto(), solicitud.getMateriaIds(), true, ahora, ahora, null);
     }
 
     public void actualizar(String descripcion, Tarifa tarifa, Contacto contacto, Set<Long> materiaIds, boolean activo) {
@@ -56,6 +59,25 @@ public class PerfilAsesor {
         this.materiaIds = new LinkedHashSet<>(materiaIds);
         this.activo = activo;
         this.actualizadoEn = Instant.now();
+    }
+
+    /**
+     * Publica una nueva hoja de vida. No toca actualizadoEn: el CV tiene su propia fecha y así no se
+     * reinicia el formulario de tutoría que el asesor pueda tener abierto.
+     *
+     * @return la hoja de vida anterior (para borrar su archivo) o vacío si no tenía.
+     */
+    public Optional<CvAsesor> reemplazarCv(CvAsesor nuevo) {
+        CvAsesor anterior = this.cv;
+        this.cv = Validaciones.obligatorio(nuevo, "cv");
+        return Optional.ofNullable(anterior);
+    }
+
+    /** @return la hoja de vida retirada o vacío si no tenía. */
+    public Optional<CvAsesor> quitarCv() {
+        CvAsesor anterior = this.cv;
+        this.cv = null;
+        return Optional.ofNullable(anterior);
     }
 
     public Long getUsuarioId() {
@@ -88,5 +110,15 @@ public class PerfilAsesor {
 
     public Instant getActualizadoEn() {
         return actualizadoEn;
+    }
+
+    public Optional<CvAsesor> getCv() {
+        return Optional.ofNullable(cv);
+    }
+
+    /** Visible para los estudiantes: perfil activo de un usuario activo que conserva el rol ASESOR. */
+    public boolean esVisiblePara(Usuario duenoDelPerfil) {
+        return activo && duenoDelPerfil != null && duenoDelPerfil.getRol() == Rol.ROLE_ASESOR
+                && duenoDelPerfil.isActivo();
     }
 }

@@ -1,0 +1,28 @@
+meta {
+  name: Ver hoja de vida de un asesor
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/asesores/{{asesorId}}/cv?vista=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenEstudiante}}
+}
+
+tests {
+  test("200 con URL firmada y temporal", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().url).to.be.a("string");
+    expect(res.getBody().expiraEn).to.be.a("string");
+  });
+}
+
+docs {
+  Cualquier usuario autenticado. `vista=true` permite abrirla en el navegador; sin él fuerza la descarga.
+  Responde 404 si el asesor no ha publicado hoja de vida o si su perfil está oculto (salvo para él mismo).
+}

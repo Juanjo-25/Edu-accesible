@@ -67,7 +67,8 @@ public class SecurityConfig {
                                 "/api/estadisticas",
                                 "/api/materias/*/materiales",
                                 "/api/materias/*/docentes",
-                                "/api/materias/*/asesores").permitAll()
+                                "/api/materias/*/asesores",
+                                "/api/asesores/*/calificaciones").permitAll()
                         // Descargas firmadas del almacenamiento local (la firma HMAC es la autorización)
                         .requestMatchers(HttpMethod.GET, "/api/archivos/local").permitAll()
                         // Jerarquía estricta por rol

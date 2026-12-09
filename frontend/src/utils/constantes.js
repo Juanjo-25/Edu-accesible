@@ -43,3 +43,8 @@ export const TIPOS_CONTACTO = [
 export const TAMANO_MAXIMO_BYTES = 25 * 1024 * 1024
 
 export const MIN_DESCRIPCION_ASESOR = 30
+
+/** Hoja de vida de los asesores: solo PDF, máximo 5 MB (mismo límite que el backend). */
+export const CV_TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024
+
+export const ETIQUETA_ESTRELLAS = { 1: 'Malo', 2: 'Regular', 3: 'Bueno', 4: 'Muy bueno', 5: 'Excelente' }

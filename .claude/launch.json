@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend-demo",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["/private/tmp/claude-501/s/464676779849/scratchpad/demo/run_backend.sh"],
+      "port": 8080
+    },
+    {
+      "name": "frontend-demo",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["/private/tmp/claude-501/s/464676779849/scratchpad/demo/run_frontend.sh"],
+      "port": 5173
+    }
+  ]
+}

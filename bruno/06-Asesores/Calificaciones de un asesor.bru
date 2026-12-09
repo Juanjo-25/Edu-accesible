@@ -1,0 +1,25 @@
+meta {
+  name: Calificaciones de un asesor
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/asesores/{{asesorId}}/calificaciones
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 público con promedio, distribución por estrellas y reseñas", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().total).to.be.at.least(1);
+    expect(res.getBody().promedio).to.be.within(1, 5);
+    expect(Object.keys(res.getBody().distribucion)).to.have.members(["1", "2", "3", "4", "5"]);
+    expect(res.getBody().calificaciones.map((c) => c.id)).to.include(bru.getVar("calificacionId"));
+  });
+}
+
+docs {
+  Público. Las tarjetas de `/api/materias/{id}/asesores` también traen `calificacionPromedio` y `totalCalificaciones`.
+}

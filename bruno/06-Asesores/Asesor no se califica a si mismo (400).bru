@@ -1,0 +1,28 @@
+meta {
+  name: Asesor no se califica a si mismo (400)
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{baseUrl}}/api/asesores/{{asesorId}}/calificaciones/mia
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAsesor}}
+}
+
+body:json {
+  {
+    "puntuacion": 5
+  }
+}
+
+tests {
+  test("400 con mensaje claro", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().mensaje).to.contain("propio perfil");
+  });
+}

@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -36,7 +35,7 @@ public record PreguntaQuiz(
             if (opcion == null || opcion.isBlank()) {
                 throw new ReglaNegocioException("La pregunta tiene opciones vacías");
             }
-            if (!unicas.add(opcion.trim().toLowerCase(Locale.ROOT))) {
+            if (!unicas.add(NotacionMatematica.claveComparacion(opcion))) {
                 throw new ReglaNegocioException("La pregunta tiene opciones repetidas");
             }
         }

@@ -1,0 +1,25 @@
+meta {
+  name: Estudiante no sube hoja de vida (403)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/asesores/perfil/cv
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenEstudiante}}
+}
+
+body:multipart-form {
+  archivo: @file(archivos/taller-ejemplo.pdf)
+}
+
+tests {
+  test("403 para ESTUDIANTE", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

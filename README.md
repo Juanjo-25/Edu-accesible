@@ -2,14 +2,15 @@
 
 Plataforma para estudiar con material verificado por universidad y materia: los estudiantes suben talleres,
 parciales, exámenes, libros y fórmulas; un moderador los aprueba; un **Agente de IA** genera quizzes a partir
-del material aprobado y **asesores reales** ofrecen tutorías con tarifa por hora.
+del material aprobado y **asesores reales** ofrecen tutorías con tarifa por hora, publican su hoja de vida y
+reciben calificaciones de los estudiantes.
 
 | Capa | Tecnología |
 |------|------------|
 | Backend | Java 21 · Spring Boot 3.3.13 · Arquitectura Hexagonal · Spring Security + JWT · Spring Data JPA · Apache PDFBox 3 · LangChain4j 1.8 (OpenAI / Gemini) |
 | Base de datos y archivos | Supabase (PostgreSQL + Storage) |
 | Frontend | React 18 · Vite 6 · React Router 6 · Tailwind CSS 3 · Lucide · Axios |
-| Pruebas de API | Bruno (53 peticiones con tests y captura automática de token) |
+| Pruebas de API | Bruno (66 peticiones con tests y captura automática de token) |
 | Despliegue | Vercel (frontend) · Render o Railway (backend con Docker) |
 
 ---
@@ -36,6 +37,7 @@ Edu_accesible/
 ├── database/
 │   ├── supabase_schema.sql            Tablas, índices, RLS, bucket y datos semilla (idempotente)
 │   ├── migracion_solo_politecnico.sql Limpia el catálogo anterior (solo si ya cargaste la versión vieja)
+│   ├── migracion_cv_calificaciones.sql Hoja de vida y calificaciones de asesores (bases creadas antes)
 │   └── seed-files/calculo-limites-derivadas.pdf
 ├── backend/                           Java 21 + Spring Boot (Arquitectura Hexagonal)
 │   ├── Dockerfile                     Multi-stage, listo para Render/Railway
@@ -111,13 +113,17 @@ Las optativas con nombre propio sí están incluidas y lo indican en su descripc
 2. Copia **todo** el contenido de `database/supabase_schema.sql`, pégalo y pulsa **Run**.
 3. Debe responder `Success. No rows returned`. El script es idempotente: puedes volver a ejecutarlo sin duplicar datos.
 
-Esto crea las 10 tablas, los índices, activa Row Level Security, carga el **Politécnico Colombiano Jaime Isaza
+Esto crea las 12 tablas, los índices, activa Row Level Security, carga el **Politécnico Colombiano Jaime Isaza
 Cadavid** con sus **7 carreras de ingeniería y 426 materias** del pensum oficial, los 4 usuarios de prueba, un asesor
 con perfil y un material aprobado con texto (para probar el quiz de inmediato) y crea el bucket privado
 **`materiales`** en Storage.
 
 > ¿Ya habías ejecutado una versión anterior del script (con UNAL, UdeA, Univalle y UIS)? Ejecuta primero
 > `database/migracion_solo_politecnico.sql` y después vuelve a ejecutar `database/supabase_schema.sql`.
+
+> ¿Tu base ya existía antes de la hoja de vida y las calificaciones de asesores? Ejecuta
+> `database/migracion_cv_calificaciones.sql` **antes** de desplegar el backend nuevo (o vuelve a ejecutar el script
+> completo). Sin esas columnas el backend responde 500 al listar asesores.
 
 ### Paso 3 · Configurar Supabase Storage (2 min)
 
@@ -257,7 +263,7 @@ cd backend && DB_URL=jdbc:postgresql://localhost:5432/banco_estudio DB_USERNAME=
 | 03-Materiales | Listado público, subida multipart de PDF con docente (obligatorio), mis aportes, URL firmada, 403 |
 | 04-Moderacion | Bandeja, vista previa, aprobar, rechazar con motivo, jerarquía de roles, docentes de la materia y autocompletado |
 | 05-Quiz-IA | Generación de quiz (todos los docentes o uno), validaciones |
-| 06-Asesores | Tarjetas por materia, postulación, perfil de tutoría |
+| 06-Asesores | Tarjetas por materia, postulación, perfil de tutoría, hoja de vida y calificaciones (crear, permisos, moderar) |
 | 07-Admin | Aprobar asesor, promover/revocar Sub-Admin, permisos y validaciones del catálogo (sin crear datos de prueba) |
 
 **Captura automática de token:** cada login guarda su JWT en variables secretas del entorno
@@ -271,7 +277,7 @@ scripts. Cada ejecución registra un estudiante con correo aleatorio, así que l
 cd bruno && npx @usebruno/cli run -r --env Local
 ```
 
-Resultado esperado: `Requests 58 (58 Passed)`.
+Resultado esperado: `Requests 66 (66 Passed)`.
 
 ---
 
@@ -405,8 +411,10 @@ Si falta una variable obligatoria, el backend **no arranca** y el log dice exact
 | Al recargar `/asignaturas/5` en Vercel sale 404 | Root Directory incorrecto | Debe ser `frontend` (ahí está `vercel.json`) |
 | Subir material responde 502 | Llave de Storage o bucket incorrectos | Revisa `SUPABASE_SERVICE_ROLE_KEY` y que el bucket `materiales` exista |
 | Descargar el material semilla responde 404 | No se subió el PDF de ejemplo | Paso 3.2: súbelo a `seed/calculo-limites-derivadas.pdf` |
+| Asesores responde 500 y el log dice `column ... cv_storage_path does not exist` | Falta la migración de hoja de vida y calificaciones | Ejecuta `database/migracion_cv_calificaciones.sql` en el SQL Editor |
 | El quiz responde 400 "no tiene materiales APROBADOS con texto" | La materia no tiene PDFs aprobados legibles | Sube un PDF con texto (no escaneado) y apruébalo en Moderación |
 | El quiz responde 502 | Llave de IA inválida o sin cuota | Revisa la llave; mientras tanto `AI_PROVIDER=demo` |
+| Las fórmulas del quiz se ven como `\(x^2\)` | MathJax no cargó desde `cdn.jsdelivr.net` (red, bloqueador o integridad SRI distinta) | Revisa la consola del navegador; si cambiaste la versión en `frontend/src/utils/mathjax.js`, recalcula su hash |
 | Un usuario sigue viendo un rol viejo en el menú | Cache local del navegador | Al abrir **Mi perfil** se refresca; el backend siempre usa el rol actual |
 
 ---
@@ -432,13 +440,18 @@ Base: `{API}/api`. 🔓 público · 🔑 cualquier usuario autenticado · 🎓 A
 | GET | `/materiales/mis-aportes` | 🔑 | Aportes propios con su estado |
 | GET | `/materiales/{id}/descarga?vista` | 🔑 | URL firmada temporal (Supabase Storage) |
 | POST | `/materias/{id}/quiz` | 🔑 | Quiz con IA `{ cantidadPreguntas: 3-15, dificultad, docenteId? }` |
-| GET | `/materias/{id}/asesores` | 🔓 | Asesores verificados de la materia |
+| GET | `/materias/{id}/asesores` | 🔓 | Asesores verificados de la materia, con su promedio de estrellas y si tienen hoja de vida |
 | POST | `/asesores/solicitudes` | 🔑 | Postularse como asesor (solo ESTUDIANTE) |
 | GET | `/asesores/solicitudes/mia` | 🔑 | Última postulación (204 si no hay) |
 | GET / PUT | `/asesores/perfil` | 🎓 | Ver / editar perfil de tutoría |
+| POST / DELETE | `/asesores/perfil/cv` | 🎓 | Publicar o reemplazar (multipart `archivo`, PDF ≤ 5 MB) / retirar la hoja de vida |
+| GET | `/asesores/{id}/cv?vista` | 🔑 | URL firmada temporal de la hoja de vida |
+| GET | `/asesores/{id}/calificaciones` | 🔓 | Promedio, cantidad por estrella y reseñas |
+| GET / PUT / DELETE | `/asesores/{id}/calificaciones/mia` | 🔑 | Mi reseña (204 si no hay) / crear o actualizar `{ puntuacion: 1-5, comentario? }` / borrarla |
 | GET | `/moderacion/materiales?estado` | 🛡️ | Bandeja de moderación |
 | PATCH | `/moderacion/materiales/{id}/aprobar` | 🛡️ | Aprobar material |
 | PATCH | `/moderacion/materiales/{id}/rechazar` | 🛡️ | Rechazar con `{ motivo }` opcional |
+| DELETE | `/moderacion/calificaciones/{id}` | 🛡️ | Retirar una reseña ofensiva o falsa |
 | GET | `/admin/solicitudes-asesor?estado` | 👑 | Postulaciones |
 | PATCH | `/admin/solicitudes-asesor/{id}/aprobar` | 👑 | Aprobar asesor (rol + perfil) |
 | PATCH | `/admin/solicitudes-asesor/{id}/rechazar` | 👑 | Rechazar con `{ motivo }` opcional |

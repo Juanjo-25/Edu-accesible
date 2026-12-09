@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { CANTIDADES_QUIZ, DIFICULTADES } from '../../utils/constantes.js'
 import { mensajeError } from '../../utils/format.js'
 import Alerta from '../ui/Alerta.jsx'
+import TextoConMatematicas from '../ui/TextoConMatematicas.jsx'
 
 const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F']
 
@@ -135,7 +136,7 @@ function Pregunta({ pregunta, seleccion, onSeleccionar, calificado }) {
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">
           {pregunta.numero}
         </span>
-        <p className="pt-1 font-semibold text-slate-900">{pregunta.enunciado}</p>
+        <TextoConMatematicas as="p" className="pt-1 font-semibold text-slate-900" texto={pregunta.enunciado} />
       </div>
       <div className="mt-4 grid gap-2">
         {pregunta.opciones.map((opcion, indice) => {
@@ -162,7 +163,7 @@ function Pregunta({ pregunta, seleccion, onSeleccionar, calificado }) {
                 className="h-4 w-4 accent-brand-600"
               />
               <span className="font-semibold text-slate-400">{LETRAS[indice]}.</span>
-              <span className="flex-1 text-slate-800">{opcion}</span>
+              <TextoConMatematicas className="flex-1 text-slate-800" texto={opcion} />
               {calificado && esCorrecta && <CircleCheck className="h-5 w-5 text-emerald-600" aria-label="Respuesta correcta" />}
               {calificado && elegida && !esCorrecta && <CircleX className="h-5 w-5 text-rose-600" aria-label="Tu respuesta" />}
             </label>
@@ -178,7 +179,7 @@ function Pregunta({ pregunta, seleccion, onSeleccionar, calificado }) {
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
             <strong>{acerto ? '¡Correcto! ' : seleccion === undefined ? 'Sin responder. ' : 'Incorrecto. '}</strong>
-            {pregunta.explicacion}
+            <TextoConMatematicas texto={pregunta.explicacion} />
           </p>
         </div>
       )}

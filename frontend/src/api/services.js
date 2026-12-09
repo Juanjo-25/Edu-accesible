@@ -88,6 +88,35 @@ export const asesoresApi = {
   miSolicitud: () => api.get('/asesores/solicitudes/mia').then((r) => (r.status === 204 ? null : r.data)),
   miPerfil: () => api.get('/asesores/perfil').then(datos),
   actualizarPerfil: (payload) => api.put('/asesores/perfil', payload).then(datos),
+  /** ASESOR: publica o reemplaza su hoja de vida (PDF de máximo 5 MB). Devuelve el perfil actualizado. */
+  subirCv: (archivo, onProgreso) => {
+    const formulario = new FormData()
+    formulario.append('archivo', archivo)
+    return api
+      .post('/asesores/perfil/cv', formulario, {
+        onUploadProgress: (evento) => {
+          if (onProgreso && evento.total) onProgreso(Math.round((evento.loaded * 100) / evento.total))
+        },
+      })
+      .then(datos)
+  },
+  eliminarCv: () => api.delete('/asesores/perfil/cv').then(datos),
+  /** URL firmada y temporal de la hoja de vida. vista=true para abrirla en el navegador. */
+  urlCv: (asesorId, vista = false) => api.get(`/asesores/${asesorId}/cv`, { params: { vista } }).then(datos),
+}
+
+export const calificacionesApi = {
+  /** Público: { total, promedio, distribucion: { 5: n, ..., 1: n }, calificaciones: [...] } */
+  deAsesor: (asesorId) => api.get(`/asesores/${asesorId}/calificaciones`).then(datos),
+  /** Devuelve null si el usuario aún no ha calificado a este asesor (204 No Content). */
+  mia: (asesorId) =>
+    api.get(`/asesores/${asesorId}/calificaciones/mia`).then((r) => (r.status === 204 ? null : r.data)),
+  /** Crea o reemplaza la reseña propia. */
+  guardar: (asesorId, { puntuacion, comentario }) =>
+    api.put(`/asesores/${asesorId}/calificaciones/mia`, { puntuacion, comentario: comentario || null }).then(datos),
+  eliminarMia: (asesorId) => api.delete(`/asesores/${asesorId}/calificaciones/mia`),
+  /** SUB_ADMIN o ADMIN_JEFE: retira una reseña ofensiva o falsa. */
+  eliminarComoModerador: (calificacionId) => api.delete(`/moderacion/calificaciones/${calificacionId}`),
 }
 
 export const adminApi = {

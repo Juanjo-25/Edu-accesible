@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext.jsx'
 import Alerta from '../ui/Alerta.jsx'
 import Spinner from '../ui/Spinner.jsx'
 import FormularioTutoria from './FormularioTutoria.jsx'
+import HojaDeVida from './HojaDeVida.jsx'
 import { TarjetaAsesor } from '../materia/AsesoresTab.jsx'
 
 /** Panel del ASESOR: edición de tarifa, materias, descripción y contacto, con vista previa de su tarjeta. */
@@ -28,7 +29,9 @@ export default function PerfilTutoria() {
           <h2 id="titulo-tutoria" className="titulo-seccion">
             Mi perfil de asesor
           </h2>
-          <p className="text-sm text-slate-500">Así te ven los estudiantes en la pestaña “Asesores disponibles”.</p>
+          <p className="text-sm text-slate-500">
+            Así te ven los estudiantes en la pestaña “Asesores disponibles”, con tu hoja de vida y tus reseñas.
+          </p>
         </div>
       </div>
 
@@ -45,6 +48,12 @@ export default function PerfilTutoria() {
           >
             {error}
           </Alerta>
+        )}
+        {!cargando && !error && perfil && (
+          <div className="mb-6">
+            {/* El CV tiene su propia fecha: actualizar el perfil aquí no reinicia el formulario de abajo. */}
+            <HojaDeVida perfil={perfil} onActualizado={setDatos} />
+          </div>
         )}
         {!cargando && !error && perfil && (
           <div className="grid gap-8 lg:grid-cols-5">

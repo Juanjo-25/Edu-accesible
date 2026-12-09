@@ -1,0 +1,41 @@
+meta {
+  name: Calificar asesor
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/api/asesores/{{asesorId}}/calificaciones/mia
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenEstudiante}}
+}
+
+body:json {
+  {
+    "puntuacion": 5,
+    "comentario": "Explica con paciencia y resolvimos juntos el taller de derivadas."
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("calificacionId", res.getBody().id);
+  }
+}
+
+tests {
+  test("200: la reseña se publica con nombre e inicial del apellido", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().puntuacion).to.equal(5);
+    expect(res.getBody().autorNombre).to.equal("Ana E.");
+  });
+}
+
+docs {
+  Cualquier usuario autenticado. Una reseña por estudiante y asesor: si vuelve a enviar, se actualiza la misma.
+  `puntuacion` de 1 a 5 (obligatoria) y `comentario` opcional de hasta 1000 caracteres.
+}

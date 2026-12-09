@@ -1,0 +1,40 @@
+meta {
+  name: Subir mi hoja de vida
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/asesores/perfil/cv
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAsesor}}
+}
+
+body:multipart-form {
+  archivo: @file(archivos/taller-ejemplo.pdf)
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    // Se reutiliza para ver la hoja de vida y para las calificaciones.
+    bru.setVar("asesorId", res.getBody().usuarioId);
+  }
+}
+
+tests {
+  test("200: el perfil devuelve la hoja de vida sin exponer la ruta interna", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().cv.nombreArchivo).to.match(/\.pdf$/);
+    expect(res.getBody().cv.tamanoBytes).to.be.above(0);
+    expect(res.getBody().cv).to.not.have.property("storagePath");
+  });
+}
+
+docs {
+  Solo ROLE_ASESOR. multipart/form-data con el campo `archivo`: PDF de máximo 5 MB (se valida la firma real).
+  Si ya tenía una hoja de vida, la reemplaza y borra el archivo anterior del almacenamiento.
+}

@@ -3,6 +3,7 @@ package com.bancoestudio.infrastructure.config;
 import com.bancoestudio.application.service.AdministracionService;
 import com.bancoestudio.application.service.AsesorService;
 import com.bancoestudio.application.service.AutenticacionService;
+import com.bancoestudio.application.service.CalificacionAsesorService;
 import com.bancoestudio.application.service.CatalogoService;
 import com.bancoestudio.application.service.DocenteService;
 import com.bancoestudio.application.service.EstadisticasService;
@@ -10,6 +11,7 @@ import com.bancoestudio.application.service.MaterialService;
 import com.bancoestudio.application.service.ModeracionService;
 import com.bancoestudio.application.service.QuizService;
 import com.bancoestudio.domain.port.out.AlmacenamientoArchivosPort;
+import com.bancoestudio.domain.port.out.CalificacionAsesorRepositoryPort;
 import com.bancoestudio.domain.port.out.DocenteRepositoryPort;
 import com.bancoestudio.domain.port.out.ExtractorTextoPort;
 import com.bancoestudio.domain.port.out.FacultadRepositoryPort;
@@ -90,8 +92,17 @@ public class BeanConfiguration {
     public AsesorService asesorService(UsuarioRepositoryPort usuarios,
                                        SolicitudAsesorRepositoryPort solicitudes,
                                        PerfilAsesorRepositoryPort perfiles,
-                                       MateriaRepositoryPort materias) {
-        return new AsesorService(usuarios, solicitudes, perfiles, materias);
+                                       MateriaRepositoryPort materias,
+                                       CalificacionAsesorRepositoryPort calificaciones,
+                                       AlmacenamientoArchivosPort almacenamiento) {
+        return new AsesorService(usuarios, solicitudes, perfiles, materias, calificaciones, almacenamiento);
+    }
+
+    @Bean
+    public CalificacionAsesorService calificacionAsesorService(CalificacionAsesorRepositoryPort calificaciones,
+                                                               PerfilAsesorRepositoryPort perfiles,
+                                                               UsuarioRepositoryPort usuarios) {
+        return new CalificacionAsesorService(calificaciones, perfiles, usuarios);
     }
 
     @Bean

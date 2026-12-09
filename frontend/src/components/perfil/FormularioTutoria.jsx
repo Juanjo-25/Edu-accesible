@@ -77,7 +77,7 @@ export default function FormularioTutoria({ valoresIniciales, onEnviar, textoBot
 
       <div>
         <label htmlFor="tutoria-descripcion" className="label">
-          Experiencia y hoja de vida
+          Experiencia y presentación
         </label>
         <textarea
           id="tutoria-descripcion"

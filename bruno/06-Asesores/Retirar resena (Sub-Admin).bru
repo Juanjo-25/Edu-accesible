@@ -1,0 +1,26 @@
+meta {
+  name: Retirar resena (Sub-Admin)
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/api/moderacion/calificaciones/{{calificacionId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenSubAdmin}}
+}
+
+tests {
+  test("204: la moderación puede retirar reseñas ofensivas o falsas", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
+
+docs {
+  SUB_ADMIN o ADMIN_JEFE. Al final de la carpeta deja al asesor semilla sin la reseña de prueba,
+  así la colección se puede repetir.
+}

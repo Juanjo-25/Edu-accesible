@@ -1,13 +1,17 @@
-import { Link } from 'react-router-dom'
-import { CalendarDays, Mail, MessageCircle, Users } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { CalendarDays, FileText, Mail, MessageCircle, MessageSquareText, Users } from 'lucide-react'
 import { asesoresApi } from '../../api/services.js'
 import useConsulta from '../../hooks/useConsulta.js'
+import useAbrirArchivo from '../../hooks/useAbrirArchivo.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { ROLES } from '../../utils/roles.js'
-import { formatTarifa, iniciales } from '../../utils/format.js'
+import { formatPromedio, formatTarifa, iniciales } from '../../utils/format.js'
 import Alerta from '../ui/Alerta.jsx'
 import EstadoVacio from '../ui/EstadoVacio.jsx'
 import Spinner from '../ui/Spinner.jsx'
+import { EstrellasLectura } from '../ui/Estrellas.jsx'
+import ResenasAsesorModal from './ResenasAsesorModal.jsx'
 
 /** Construye el enlace directo con mensaje prellenado según el medio de contacto del asesor. */
 export function enlaceContacto(asesor, materia) {
@@ -28,7 +32,29 @@ const CONTACTO = {
   CALENDARIO: { etiqueta: 'Agendar sesión', icono: CalendarDays, clase: 'bg-violet-600 hover:bg-violet-700' },
 }
 
-export function TarjetaAsesor({ asesor, materia }) {
+/** Promedio de estrellas y cantidad de reseñas, o un aviso si aún no tiene. */
+function ResumenCalificacion({ asesor }) {
+  if (!asesor.totalCalificaciones) {
+    return <p className="mt-1 text-xs text-slate-500">Sin reseñas todavía</p>
+  }
+  return (
+    <p className="mt-1 flex items-center gap-1.5 text-sm">
+      <EstrellasLectura valor={asesor.calificacionPromedio} />
+      <span className="font-semibold text-slate-800" aria-hidden="true">
+        {formatPromedio(asesor.calificacionPromedio)}
+      </span>
+      <span className="whitespace-nowrap text-xs text-slate-500">
+        ({asesor.totalCalificaciones} {asesor.totalCalificaciones === 1 ? 'reseña' : 'reseñas'})
+      </span>
+    </p>
+  )
+}
+
+export function TarjetaAsesor({ asesor, materia, onCalificacionesCambiaron }) {
+  const { autenticado } = useAuth()
+  const location = useLocation()
+  const [resenasAbiertas, setResenasAbiertas] = useState(false)
+  const { abrir: abrirCv, abriendoId } = useAbrirArchivo(asesoresApi.urlCv)
   const contacto = CONTACTO[asesor.tipoContacto] ?? CONTACTO.EMAIL
   const IconoContacto = contacto.icono
   return (
@@ -40,6 +66,7 @@ export function TarjetaAsesor({ asesor, materia }) {
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-bold text-slate-900">{asesor.nombre}</h3>
           <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Asesor verificado</p>
+          <ResumenCalificacion asesor={asesor} />
         </div>
         <div className="text-right">
           <p className="text-2xl font-extrabold text-slate-900">{formatTarifa(asesor.tarifaHora, asesor.moneda)}</p>
@@ -56,12 +83,42 @@ export function TarjetaAsesor({ asesor, materia }) {
           ))}
         </ul>
       )}
+      <div className="mt-5 flex flex-wrap gap-2">
+        {asesor.cv &&
+          (autenticado ? (
+            <button
+              type="button"
+              className="btn-secondary btn-sm flex-1"
+              onClick={() => abrirCv(asesor.usuarioId, { vista: true })}
+              disabled={abriendoId === asesor.usuarioId}
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              {abriendoId === asesor.usuarioId ? 'Abriendo...' : 'Ver hoja de vida'}
+            </button>
+          ) : (
+            <Link to="/login" state={{ from: location }} className="btn-secondary btn-sm flex-1">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              Ver hoja de vida
+              <span className="sr-only"> (requiere iniciar sesión)</span>
+            </Link>
+          ))}
+        <button type="button" className="btn-secondary btn-sm flex-1" onClick={() => setResenasAbiertas(true)}>
+          <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+          {asesor.totalCalificaciones ? 'Ver reseñas' : 'Calificar'}
+        </button>
+      </div>
+      <ResenasAsesorModal
+        abierto={resenasAbiertas}
+        asesor={asesor}
+        onCerrar={() => setResenasAbiertas(false)}
+        onCambio={onCalificacionesCambiaron}
+      />
       {materia && (
         <a
           href={enlaceContacto(asesor, materia)}
           target="_blank"
           rel="noopener noreferrer"
-          className={`btn mt-5 w-full py-2.5 text-white ${contacto.clase}`}
+          className={`btn mt-3 w-full py-2.5 text-white ${contacto.clase}`}
         >
           <IconoContacto className="h-4 w-4" aria-hidden="true" />
           {contacto.etiqueta}
@@ -73,9 +130,17 @@ export function TarjetaAsesor({ asesor, materia }) {
 
 export default function AsesoresTab({ materia }) {
   const { autenticado, tieneRol, usuario } = useAuth()
-  const { datos: asesores, cargando, error, recargar } = useConsulta(() => asesoresApi.deMateria(materia.id), [materia.id], {
-    inicial: [],
-  })
+  const { datos: asesores, cargando, error, recargar, setDatos } = useConsulta(
+    () => asesoresApi.deMateria(materia.id),
+    [materia.id],
+    { inicial: [] },
+  )
+  // Tras calificar se actualizan promedios sin volver al spinner (que cerraría el modal de reseñas abierto).
+  const recargarSinParpadeo = () =>
+    asesoresApi
+      .deMateria(materia.id)
+      .then(setDatos)
+      .catch(() => {})
   const puedePostularse = !autenticado || usuario?.rol === ROLES.ESTUDIANTE
 
   if (cargando) return <Spinner texto="Buscando asesores..." />
@@ -113,7 +178,7 @@ export default function AsesoresTab({ materia }) {
         <>
           <div className="grid gap-4 md:grid-cols-2">
             {asesores.map((a) => (
-              <TarjetaAsesor key={a.usuarioId} asesor={a} materia={materia} />
+              <TarjetaAsesor key={a.usuarioId} asesor={a} materia={materia} onCalificacionesCambiaron={recargarSinParpadeo} />
             ))}
           </div>
           {puedePostularse && !tieneRol(ROLES.ASESOR) && (
